@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- The app is now a native Rust application drawn with GPUI instead of Electron + React; it starts faster and uses far less memory
+- Mail is rendered natively instead of in an embedded browser; "Open in browser" shows a message exactly as sent
+- The composer writes with Markdown-style formatting (bold, italic, strike-through, links, lists, quotes, code) instead of a rich-text editor
+- Existing mail, labels and settings carry over; every account must be reconnected once
+
 ## 0.4.0 — 2026-07-14
 
 ### Added

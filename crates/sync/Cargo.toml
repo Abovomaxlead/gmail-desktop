@@ -1,0 +1,17 @@
+[package]
+name = "gn-sync"
+description = "Gmail Native sync engine: delta/backfill sync, server-first actions, offline queue, outbox sender, snooze and transfers"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+gn-core.workspace = true
+gn-store.workspace = true
+gn-google.workspace = true
+anyhow.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+serde_json.workspace = true
+

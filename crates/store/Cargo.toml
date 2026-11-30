@@ -1,0 +1,17 @@
+[package]
+name = "gn-store"
+description = "SQLite persistence for Gmail Native: accounts, threads, labels, outbox, drafts, settings and the other local caches"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+gn-core.workspace = true
+anyhow.workspace = true
+log.workspace = true
+parking_lot.workspace = true
+rusqlite.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+

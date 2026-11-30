@@ -1,0 +1,40 @@
+[package]
+name = "gmail-native"
+description = "Native Gmail desktop client built with GPUI"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "gmail_native"
+path = "src/lib.rs"
+
+[[bin]]
+name = "gmail-native"
+path = "src/main.rs"
+
+[dependencies]
+gn-core.workspace = true
+gn-backend.workspace = true
+anyhow.workspace = true
+base64.workspace = true
+chrono.workspace = true
+crossbeam-channel.workspace = true
+env_logger.workspace = true
+gpui-kit.workspace = true
+log.workspace = true
+regex.workspace = true
+html5ever = "0.27"
+markup5ever_rcdom = "0.3"
+open = "5"
+raw-window-handle = "0.6"
+url.workspace = true
+rodio = { version = "0.23", default-features = false, features = ["playback"] }
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+mime_guess = "2"
+
+[target.'cfg(windows)'.dependencies]
+wry = "0.58"
+webview2-com = "0.39"
+windows = { version = "0.62", features = ["Win32_Foundation", "Win32_Graphics_Gdi", "Win32_System_Com", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse"] }

@@ -5,3 +5,6 @@ oauth.client.json
 *.db
 *.db-*
 .superpowers/
+
+# Rust
+target/
