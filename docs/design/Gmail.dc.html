@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+  html,body{margin:0;height:100%;background:#fff;}
+  *{box-sizing:border-box;}
+  a{color:#0b57d0;text-decoration:none;} a:hover{text-decoration:underline;}
+  input,textarea,button{font-family:inherit;}
+  ::-webkit-scrollbar{width:12px;height:12px;}
+  ::-webkit-scrollbar-thumb{background:#dadce0;border:3px solid #fff;border-radius:8px;}
+  ::-webkit-scrollbar-thumb:hover{background:#bdc1c6;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  @keyframes toastin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes composein{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  .g-row{transition:box-shadow .1s,background .1s;}
+  .g-row:hover{box-shadow:inset 0 0 0 100vw rgba(32,33,36,.028), 0 1px 2px rgba(60,64,67,.15);z-index:1;}
+  .g-icon{transition:background .12s;}
+  .g-icon:hover{background:rgba(32,33,36,.06)!important;}
+  .g-nav:hover{background:rgba(32,33,36,.06)!important;}
+  .g-nav-active:hover{background:#c2e0fb!important;}
+  .g-primary:hover{box-shadow:0 1px 3px 1px rgba(66,133,244,.3);background:#dbeafe!important;}
+  .g-pill:hover{background:rgba(11,87,208,.06)!important;}
+  .g-send:hover{background:#1a6ae0!important;box-shadow:0 1px 3px rgba(60,64,67,.3);}
+</style>
+</helmet>
+<div style="height:100vh;width:100%;display:flex;flex-direction:column;background:#fff;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#202124;overflow:hidden;position:relative;">
+
+  <!-- ============ HEADER ============ -->
+  <header style="flex:none;height:64px;display:flex;align-items:center;gap:16px;padding:0 16px;background:#fff;">
+    <div style="display:flex;align-items:center;gap:6px;width:216px;flex:none;">
+      <button class="g-icon" style="width:48px;height:48px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg width="30" height="24" viewBox="0 0 24 20" fill="none"><rect x="1" y="2" width="22" height="16" rx="3" fill="#fff" stroke="#c5221f" stroke-width="1.5"/><path d="M2 4l10 7 10-7" stroke="#ea4335" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+        <span style="font-size:21px;color:#5f6368;letter-spacing:-.5px;">Gmail</span>
+      </div>
+    </div>
+    <div style="flex:1;max-width:720px;display:flex;align-items:center;gap:10px;background:{{ searchBg }};border:1px solid transparent;border-radius:{{ searchRadius }};padding:0 8px 0 12px;height:48px;box-shadow:{{ searchShadow }};">
+      <button class="g-icon" style="width:32px;height:32px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+      </button>
+      <input value="{{ query }}" onInput="{{ onSearch }}" onFocus="{{ onSearchFocus }}" onBlur="{{ onSearchBlur }}" placeholder="Search mail" style="flex:1;border:none;background:none;outline:none;font-size:16px;color:#202124;" />
+      <sc-if value="{{ hasQuery }}" hint-placeholder-val="{{ false }}">
+        <button class="g-icon" onClick="{{ onClearSearch }}" style="width:36px;height:36px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </sc-if>
+      <button class="g-icon" style="width:36px;height:36px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Show search options">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="7" y1="7" x2="21" y2="7"/><line x1="3" y1="7" x2="4" y2="7"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="3" y1="12" x2="6" y2="12"/><line x1="15" y1="17" x2="21" y2="17"/><line x1="3" y1="17" x2="11" y2="17"/></svg>
+      </button>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:4px;">
+      <div style="display:flex;align-items:center;gap:7px;font-size:13px;color:#1e8e3e;padding:6px 12px;border:1px solid #dadce0;border-radius:16px;margin-right:6px;">
+        <span style="width:8px;height:8px;border-radius:50%;background:#1e8e3e;"></span>Active
+      </div>
+      <button class="g-icon" style="width:44px;height:44px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Support">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </button>
+      <button class="g-icon" onClick="{{ onSettings }}" style="width:44px;height:44px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Settings">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+      <button class="g-icon" style="width:44px;height:44px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Apps">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="#5f6368"><circle cx="5" cy="5" r="1.8"/><circle cx="12" cy="5" r="1.8"/><circle cx="19" cy="5" r="1.8"/><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/><circle cx="5" cy="19" r="1.8"/><circle cx="12" cy="19" r="1.8"/><circle cx="19" cy="19" r="1.8"/></svg>
+      </button>
+      <div style="width:32px;height:32px;border-radius:50%;background:#0b57d0;color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:500;margin-left:6px;cursor:pointer;">L</div>
+    </div>
+  </header>
+
+  <!-- ============ BODY ============ -->
+  <div style="flex:1;min-height:0;display:flex;">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside style="width:256px;flex:none;display:flex;flex-direction:column;padding:8px 8px 8px 8px;overflow-y:auto;">
+      <div style="padding:0 8px 8px;">
+        <button class="g-primary" onClick="{{ onCompose }}" style="display:flex;align-items:center;gap:14px;background:#c2e7ff;border:none;border-radius:16px;padding:16px 24px 16px 16px;cursor:pointer;color:#001d35;font-size:14px;font-weight:500;box-shadow:0 1px 3px rgba(60,64,67,.15);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#001d35" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>
+          Compose
+        </button>
+      </div>
+      <nav style="display:flex;flex-direction:column;">
+        <button class="{{ F.inbox.cls }}" onClick="{{ F.inbox.onClick }}" style="{{ F.inbox.style }}">
+          <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:{{ F.inbox.iconColor }};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg></span>
+          <span style="flex:1;text-align:left;">Inbox</span>
+          <span style="font-size:12px;color:{{ F.inbox.countColor }};">{{ F.inbox.count }}</span>
+        </button>
+        <button class="{{ F.starred.cls }}" onClick="{{ F.starred.onClick }}" style="{{ F.starred.style }}">
+          <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:{{ F.starred.iconColor }};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></span>
+          <span style="flex:1;text-align:left;">Starred</span>
+          <span style="font-size:12px;color:{{ F.starred.countColor }};">{{ F.starred.count }}</span>
+        </button>
+        <button class="{{ F.snoozed.cls }}" onClick="{{ F.snoozed.onClick }}" style="{{ F.snoozed.style }}">
+          <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:{{ F.snoozed.iconColor }};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 8 12 12 15 14"/></svg></span>
+          <span style="flex:1;text-align:left;">Snoozed</span>
+          <span style="font-size:12px;color:{{ F.snoozed.countColor }};">{{ F.snoozed.count }}</span>
+        </button>
+        <button class="{{ F.sent.cls }}" onClick="{{ F.sent.onClick }}" style="{{ F.sent.style }}">
+          <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:{{ F.sent.iconColor }};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></span>
+          <span style="flex:1;text-align:left;">Sent</span>
+          <span style="font-size:12px;color:{{ F.sent.countColor }};">{{ F.sent.count }}</span>
+        </button>
+        <button class="{{ F.drafts.cls }}" onClick="{{ F.drafts.onClick }}" style="{{ F.drafts.style }}">
+          <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:{{ F.drafts.iconColor }};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></span>
+          <span style="flex:1;text-align:left;">Drafts</span>
+          <span style="font-size:12px;color:{{ F.drafts.countColor }};">{{ F.drafts.count }}</span>
+        </button>
+        <button class="{{ F.archive.cls }}" onClick="{{ F.archive.onClick }}" style="{{ F.archive.style }}">
+          <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:{{ F.archive.iconColor }};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg></span>
+          <span style="flex:1;text-align:left;">Archive</span>
+          <span style="font-size:12px;color:{{ F.archive.countColor }};">{{ F.archive.count }}</span>
+        </button>
+        <button class="{{ F.spam.cls }}" onClick="{{ F.spam.onClick }}" style="{{ F.spam.style }}">
+          <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:{{ F.spam.iconColor }};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></span>
+          <span style="flex:1;text-align:left;">Spam</span>
+          <span style="font-size:12px;color:{{ F.spam.countColor }};">{{ F.spam.count }}</span>
+        </button>
+        <button class="{{ F.trash.cls }}" onClick="{{ F.trash.onClick }}" style="{{ F.trash.style }}">
+          <span style="width:20px;height:20px;display:flex;align-items:center;justify-content:center;color:{{ F.trash.iconColor }};"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></span>
+          <span style="flex:1;text-align:left;">Trash</span>
+          <span style="font-size:12px;color:{{ F.trash.countColor }};">{{ F.trash.count }}</span>
+        </button>
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 12px 6px 24px;">
+          <span style="font-size:14px;color:#202124;">Labels</span>
+          <span style="color:#5f6368;">+</span>
+        </div>
+        <sc-for list="{{ labelsList }}" as="l" hint-placeholder-count="6">
+          <button class="{{ l.cls }}" onClick="{{ l.onClick }}" style="{{ l.style }}">
+            <span style="width:16px;height:16px;border-radius:4px;background:{{ l.color }};flex:none;"></span>
+            <span style="flex:1;text-align:left;">{{ l.name }}</span>
+            <span style="font-size:12px;color:#5f6368;">{{ l.count }}</span>
+          </button>
+        </sc-for>
+      </nav>
+    </aside>
+
+    <!-- ===== MAIN ===== -->
+    <main style="flex:1;min-width:0;display:flex;flex-direction:column;background:#fff;border:1px solid #f1f3f4;border-radius:16px 0 0 0;margin-top:0;overflow:hidden;">
+
+      <!-- toolbar -->
+      <div style="flex:none;height:48px;display:flex;align-items:center;gap:2px;padding:0 12px;border-bottom:1px solid #f1f3f4;">
+        <button class="g-icon" onClick="{{ onSelectAll }}" style="{{ selAllStyle }}" title="Select">
+          <span style="{{ selAllBox }}">{{ selAllMark }}</span>
+        </button>
+        <button class="g-icon" onClick="{{ onRefresh }}" style="width:40px;height:40px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Refresh">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        </button>
+        <sc-if value="{{ hasSel }}" hint-placeholder-val="{{ false }}">
+          <div style="display:flex;align-items:center;gap:2px;padding-left:6px;">
+            <button class="g-icon" onClick="{{ onBulkArchive }}" style="width:40px;height:40px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Archive">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
+            </button>
+            <button class="g-icon" onClick="{{ onBulkTrash }}" style="width:40px;height:40px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Delete">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+            <button class="g-icon" onClick="{{ onBulkRead }}" style="width:40px;height:40px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Mark as read">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            </button>
+            <button class="g-icon" style="width:40px;height:40px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Snooze">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><polyline points="12 9 12 13 15 15"/><path d="M5 3L2 6M22 6l-3-3"/></svg>
+            </button>
+          </div>
+        </sc-if>
+        <span style="margin-left:auto;font-size:13px;color:#5f6368;">{{ pageLabel }}</span>
+        <button class="g-icon" style="width:40px;height:40px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <button class="g-icon" style="width:40px;height:40px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <!-- content -->
+      <div style="flex:1;min-height:0;display:grid;grid-template-columns:{{ paneCols }};overflow:hidden;">
+
+        <!-- MAIL -->
+        <sc-if value="{{ isMail }}" hint-placeholder-val="{{ true }}">
+          <div style="min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;border-right:{{ listBorder }};">
+            <sc-for list="{{ groups }}" as="g" hint-placeholder-count="2">
+              <div style="padding:14px 16px 6px;font-size:12px;font-weight:600;color:#5f6368;letter-spacing:.3px;">{{ g.label }}</div>
+              <sc-for list="{{ g.items }}" as="m" hint-placeholder-count="4">
+                <div class="g-row" onClick="{{ m.onOpen }}" style="cursor:pointer;">
+                  <div style="display:flex;gap:8px;padding:{{ m.pad }};background:{{ m.rowBg }};border-bottom:1px solid #f1f3f4;align-items:flex-start;">
+                    <button onClick="{{ m.onSel }}" style="{{ m.checkStyle }}">{{ m.checkMark }}</button>
+                    <div style="min-width:0;flex:1;display:flex;flex-direction:column;gap:2px;">
+                      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                        <span style="{{ m.senderStyle }}">{{ m.sender }}</span>
+                        <span style="{{ m.chipStyle }}">{{ m.chip }}</span>
+                        <span style="margin-left:auto;flex:none;font-size:12px;color:{{ m.dateColor }};font-weight:{{ m.dateWeight }};">{{ m.time }}</span>
+                      </div>
+                      <div style="{{ m.subjectStyle }}">{{ m.subject }}</div>
+                      <div style="display:flex;align-items:center;gap:8px;min-width:0;">
+                        <span style="flex:1;min-width:0;font-size:13px;color:#80868b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ m.preview }}</span>
+                        <button onClick="{{ m.onStar }}" style="{{ m.starStyle }}">{{ m.starChar }}</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </sc-for>
+            </sc-for>
+            <sc-if value="{{ listEmpty }}" hint-placeholder-val="{{ false }}">
+              <div style="padding:80px 20px;text-align:center;color:#5f6368;font-size:14px;">No conversations.</div>
+            </sc-if>
+          </div>
+
+          <sc-if value="{{ paneOn }}" hint-placeholder-val="{{ true }}">
+            <div style="min-width:0;min-height:0;overflow-y:auto;overflow-x:hidden;background:#fff;">
+              <sc-if value="{{ hasCurrent }}" hint-placeholder-val="{{ false }}">
+                <div style="padding:16px 24px 40px;">
+                  <div style="margin-bottom:18px;">
+                    <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;">
+                      <div style="font-size:22px;color:#202124;font-weight:400;min-width:0;flex:1;">{{ cur.subject }}</div>
+                      <div style="display:flex;align-items:center;gap:2px;flex:none;">
+                        <button class="g-icon" style="width:36px;height:36px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Print">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                        </button>
+                        <button class="g-icon" style="width:36px;height:36px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Open in new window">
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        </button>
+                      </div>
+                    </div>
+                    <span style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#5f6368;background:#f1f3f4;border-radius:4px;padding:3px 8px;margin-top:12px;">{{ cur.folderLabel }} <span style="cursor:pointer;">✕</span></span>
+                  </div>
+                  <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+                    <div style="width:40px;height:40px;flex:none;border-radius:50%;background:{{ cur.avatarColor }};color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;">{{ cur.initial }}</div>
+                    <div style="min-width:0;flex:1;">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                        <span style="font-size:14px;font-weight:700;color:#202124;">{{ cur.sender }}</span>
+                        <span style="font-size:12px;color:#5f6368;">&lt;{{ cur.email }}&gt;</span>
+                      </div>
+                      <div style="display:flex;align-items:center;gap:4px;font-size:12px;color:#5f6368;margin-top:2px;cursor:pointer;">to me <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="6 9 12 15 18 9"/></svg></div>
+                    </div>
+                    <div style="display:flex;align-items:center;gap:2px;flex:none;">
+                      <span style="font-size:12px;color:#5f6368;margin-right:8px;">{{ cur.fullTime }}</span>
+                      <button class="g-icon" onClick="{{ cur.onStar }}" style="width:36px;height:36px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;color:{{ cur.starColor }};">{{ cur.starChar }}</button>
+                      <button class="g-icon" onClick="{{ cur.onReply }}" style="width:36px;height:36px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
+                      </button>
+                      <button class="g-icon" style="width:36px;height:36px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#5f6368"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div style="font-size:14px;line-height:1.7;color:#202124;margin-top:22px;padding-left:56px;">
+                    <sc-for list="{{ cur.body }}" as="p" hint-placeholder-count="3">
+                      <p style="margin:0 0 16px;">{{ p }}</p>
+                    </sc-for>
+                    <sc-if value="{{ cur.hasAttach }}" hint-placeholder-val="{{ false }}">
+                      <div style="margin-top:24px;">
+                        <div style="font-size:13px;color:#5f6368;margin-bottom:10px;">{{ cur.attachLabel }}</div>
+                        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+                          <sc-for list="{{ cur.attach }}" as="a" hint-placeholder-count="1">
+                            <div style="display:flex;align-items:center;gap:12px;border:1px solid #dadce0;border-radius:12px;padding:12px 14px;min-width:200px;background:#fff;">
+                              <div style="width:36px;height:36px;border-radius:8px;background:#e8f0fe;color:#0b57d0;display:flex;align-items:center;justify-content:center;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                              </div>
+                              <div style="min-width:0;">
+                                <div style="font-size:13px;color:#202124;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ a.name }}</div>
+                                <div style="font-size:11px;color:#80868b;">{{ a.size }}</div>
+                              </div>
+                            </div>
+                          </sc-for>
+                        </div>
+                      </div>
+                    </sc-if>
+                    <div style="display:flex;gap:12px;margin-top:28px;">
+                      <button class="g-pill" onClick="{{ cur.onReply }}" style="display:flex;align-items:center;gap:8px;border:1px solid #dadce0;background:#fff;border-radius:18px;padding:9px 22px;cursor:pointer;font-size:14px;color:#202124;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0b57d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg> Reply
+                      </button>
+                      <button class="g-pill" onClick="{{ cur.onReply }}" style="display:flex;align-items:center;gap:8px;border:1px solid #dadce0;background:#fff;border-radius:18px;padding:9px 22px;cursor:pointer;font-size:14px;color:#202124;">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#0b57d0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg> Forward
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </sc-if>
+              <sc-if value="{{ noCurrent }}" hint-placeholder-val="{{ true }}">
+                <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#bdc1c6;">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M2 6l10 7 10-7"/></svg>
+                  <div style="font-size:15px;color:#80868b;">Select a conversation to read</div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+        </sc-if>
+
+        <!-- SETTINGS -->
+        <sc-if value="{{ isSettings }}" hint-placeholder-val="{{ false }}">
+          <div style="grid-column:1/-1;min-height:0;overflow-y:auto;padding:28px 40px;background:#fff;">
+            <div style="font-size:22px;color:#202124;font-weight:400;margin-bottom:4px;">Settings</div>
+            <div style="font-size:13px;color:#5f6368;margin-bottom:28px;">General preferences</div>
+            <div style="max-width:760px;display:flex;flex-direction:column;">
+              <div style="display:flex;align-items:flex-start;justify-content:space-between;padding:18px 0;border-top:1px solid #e8eaed;gap:24px;">
+                <div><div style="font-size:14px;color:#202124;">Display density</div><div style="font-size:13px;color:#5f6368;margin-top:2px;">Adjust spacing of the message list.</div></div>
+                <div style="display:flex;gap:8px;flex:none;">
+                  <sc-for list="{{ densityOpts }}" as="d" hint-placeholder-count="2">
+                    <button onClick="{{ d.onClick }}" style="{{ d.style }}">{{ d.label }}</button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid #e8eaed;gap:24px;">
+                <div><div style="font-size:14px;color:#202124;">Reading pane</div><div style="font-size:13px;color:#5f6368;margin-top:2px;">Show messages beside the list.</div></div>
+                <button onClick="{{ onTogglePane }}" style="{{ paneToggleStyle }}"><span style="{{ paneKnobStyle }}"></span></button>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid #e8eaed;gap:24px;">
+                <div><div style="font-size:14px;color:#202124;">Theme color</div><div style="font-size:13px;color:#5f6368;margin-top:2px;">Accent used across the interface.</div></div>
+                <div style="display:flex;gap:12px;flex:none;">
+                  <sc-for list="{{ accentOpts }}" as="c" hint-placeholder-count="4">
+                    <button onClick="{{ c.onClick }}" title="{{ c.name }}" style="{{ c.style }}"></button>
+                  </sc-for>
+                </div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid #e8eaed;gap:24px;">
+                <div><div style="font-size:14px;color:#202124;">Keyboard shortcuts</div><div style="font-size:13px;color:#5f6368;margin-top:2px;">Enable single-key actions.</div></div>
+                <button onClick="{{ onToggleKeys }}" style="{{ keysToggleStyle }}"><span style="{{ keysKnobStyle }}"></span></button>
+              </div>
+              <div style="padding:18px 0;border-top:1px solid #e8eaed;">
+                <div style="font-size:14px;color:#202124;margin-bottom:10px;">Signature</div>
+                <textarea value="{{ signature }}" onInput="{{ onSignature }}" style="width:100%;min-height:80px;resize:vertical;border:1px solid #dadce0;border-radius:8px;background:#fff;color:#202124;font-size:14px;line-height:1.6;padding:12px 14px;outline:none;"></textarea>
+              </div>
+              <div style="padding-top:12px;">
+                <button class="g-pill" onClick="{{ onBackToMail }}" style="border:1px solid #dadce0;background:#fff;border-radius:18px;padding:9px 24px;cursor:pointer;font-size:14px;color:#0b57d0;">Back to inbox</button>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ============ DOCKED COMPOSE ============ -->
+  <sc-if value="{{ composeOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;bottom:0;right:60px;z-index:60;width:500px;max-width:calc(100% - 40px);height:520px;max-height:calc(100% - 20px);background:#fff;border-radius:12px 12px 0 0;box-shadow:0 8px 24px rgba(0,0,0,.28);display:flex;flex-direction:column;overflow:hidden;animation:composein .18s ease;">
+      <div style="flex:none;display:flex;align-items:center;padding:10px 16px;background:#f2f6fc;border-radius:12px 12px 0 0;">
+        <span style="font-size:14px;font-weight:500;color:#202124;flex:1;">New message</span>
+        <button class="g-icon" onClick="{{ onDiscard }}" style="width:28px;height:28px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div style="flex:1;min-height:0;display:flex;flex-direction:column;padding:0 16px;overflow:hidden;">
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f1f3f4;">
+          <span style="font-size:13px;color:#5f6368;width:40px;">To</span>
+          <input value="{{ compose.to }}" onInput="{{ onComposeTo }}" placeholder="Recipients" style="flex:1;border:none;background:none;outline:none;font-size:14px;color:#202124;" />
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f1f3f4;">
+          <input value="{{ compose.subject }}" onInput="{{ onComposeSubject }}" placeholder="Subject" style="flex:1;border:none;background:none;outline:none;font-size:14px;color:#202124;" />
+        </div>
+        <textarea value="{{ compose.body }}" onInput="{{ onComposeBody }}" placeholder="" style="flex:1;min-height:0;width:100%;resize:none;border:none;background:none;outline:none;font-size:14px;line-height:1.6;color:#202124;padding:14px 0;"></textarea>
+      </div>
+      <div style="flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px;">
+        <button class="g-send" onClick="{{ onSend }}" style="display:flex;align-items:center;gap:10px;background:#0b57d0;color:#fff;border:none;border-radius:18px;padding:10px 24px;cursor:pointer;font-size:14px;font-weight:500;">Send
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+        <button class="g-icon" style="width:36px;height:36px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Attach">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+        </button>
+        <button class="g-icon" onClick="{{ onDiscard }}" style="margin-left:auto;width:36px;height:36px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5f6368;" title="Discard">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        </button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TOAST -->
+  <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;bottom:24px;left:24px;z-index:70;background:#323639;color:#e8eaed;font-size:14px;padding:14px 20px;border-radius:8px;box-shadow:0 4px 12px rgba(0,0,0,.3);animation:toastin .18s ease;">{{ toast }}</div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900},&quot;accent&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;blue&quot;,&quot;red&quot;,&quot;green&quot;,&quot;purple&quot;],&quot;default&quot;:&quot;blue&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Theme&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;comfortable&quot;,&quot;compact&quot;],&quot;default&quot;:&quot;comfortable&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Theme&quot;}}">
+class Component extends DCLogic {
+  ACCENTS = { blue:'#0b57d0', red:'#d93025', green:'#188038', purple:'#8430ce' };
+  LABELS = {
+    work:   { n:'Work',    c:'#0b57d0', fg:'#0b57d0', bg:'#e8f0fe' },
+    finance:{ n:'Finance', c:'#188038', fg:'#188038', bg:'#e6f4ea' },
+    travel: { n:'Travel',  c:'#12a4af', fg:'#00777f', bg:'#e0f7f9' },
+    news:   { n:'News',    c:'#8430ce', fg:'#8430ce', bg:'#f3e8fd' },
+    social: { n:'Social',  c:'#1a73e8', fg:'#1a73e8', bg:'#e8f0fe' },
+    promo:  { n:'Promo',   c:'#e37400', fg:'#b06000', bg:'#fef7e0' },
+  };
+  FOLDERS = [
+    { id:'inbox',   name:'Inbox' },
+    { id:'starred', name:'Starred' },
+    { id:'snoozed', name:'Snoozed' },
+    { id:'sent',    name:'Sent' },
+    { id:'drafts',  name:'Drafts' },
+    { id:'archive', name:'Archive' },
+    { id:'spam',    name:'Spam' },
+    { id:'trash',   name:'Trash' },
+  ];
+  ICONS = {
+    inbox:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+    starred:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+    snoozed:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 8 12 12 15 14"/></svg>',
+    sent:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>',
+    drafts:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4z"/></svg>',
+    archive:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>',
+    spam:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+    trash:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  };
+
+  state = {
+    folder:'inbox', activeLabel:null, selectedId:null, query:'', searchFocus:false,
+    composeOpen:false, view:'mail',
+    compose:{ to:'', subject:'', body:'' },
+    sel:{}, toast:null,
+    density:null, paneRight:true, shortcuts:true,
+    signature:'Sent from Gmail',
+    accent:null,
+    emails:this.seed(),
+  };
+
+  seed(){
+    const T='Today', Y='Yesterday', E='Earlier';
+    return [
+      { id:1, folder:'inbox', label:'work', sender:'Priya Nadella', email:'priya@northwind.co', initial:'P',
+        subject:'Q3 roadmap review — deck attached', time:'9:42 AM', fullTime:'Jun 15, 2026, 9:42 AM', grp:T, unread:true, starred:false, priority:true,
+        preview:'Sharing the latest cut ahead of Thursday. Flagged the two open bets in red.',
+        body:['Hi — sharing the latest cut of the Q3 roadmap ahead of Thursday\u2019s review. I\u2019ve flagged the two open bets in red; would love your read before we lock scope.','The deck runs about fifteen minutes. Slides 4\u20137 are the ones I want to spend time on — everything after is appendix.','Thanks,\nPriya'],
+        attach:[{name:'Q3-roadmap.pdf',size:'2.4 MB'},{name:'scope-notes.txt',size:'12 KB'}] },
+      { id:2, folder:'inbox', label:'finance', sender:'Chase Statements', email:'no-reply@chase.com', initial:'C',
+        subject:'Your March statement is ready', time:'8:15 AM', fullTime:'Jun 15, 2026, 8:15 AM', grp:T, unread:true, starred:false, priority:false,
+        preview:'Your statement for the account ending 4471 is now available to view.',
+        body:['Your March statement for the account ending in 4471 is now available.','Statement balance: $1,284.06. Minimum payment due April 22. You can view the full statement by signing in to your account.','Thank you for banking with us.'], attach:[] },
+      { id:3, folder:'inbox', label:'work', sender:'GitHub', email:'notifications@github.com', initial:'G',
+        subject:'[northwind/api] PR #482 approved', time:'7:58 AM', fullTime:'Jun 15, 2026, 7:58 AM', grp:T, unread:true, starred:false, priority:false,
+        preview:'monk-dev approved these changes. 2 of 2 required reviews met.',
+        body:['@monk-dev approved these changes on pull request #482 — \u201cAdd rate-limit headers to public endpoints\u201d.','2 of 2 required reviews are now met. This branch is ready to merge into main.','View the pull request on GitHub to merge.'], attach:[] },
+      { id:4, folder:'inbox', label:'travel', sender:'Delta Air Lines', email:'confirm@delta.com', initial:'D',
+        subject:'Check-in open for DL 2245 to Seattle', time:'7:20 AM', fullTime:'Jun 15, 2026, 7:20 AM', grp:T, unread:false, starred:true, priority:false,
+        preview:'Your flight departs tomorrow at 6:40 AM. Check in now to save time.',
+        body:['Check-in is now open for your flight.','DL 2245 — JFK to SEA, departing tomorrow at 6:40 AM from Gate B24. Boarding begins 6:05 AM.','Check in online now and add your bags to save time at the airport.'], attach:[{name:'boarding-pass.pdf',size:'340 KB'}] },
+      { id:5, folder:'inbox', label:'social', sender:'LinkedIn', email:'notify@linkedin.com', initial:'in',
+        subject:'You have 3 new connection requests', time:'Jun 14', fullTime:'Jun 14, 2026, 7:02 PM', grp:Y, unread:false, starred:false, priority:false,
+        preview:'Ana Ruiz, Tom Beck and 1 other want to connect with you.',
+        body:['You have 3 pending invitations to connect.','Ana Ruiz — Product Design Lead at Vela. Tom Beck — Engineering Manager at Northwind. And one other.','Review your invitations to grow your network.'], attach:[] },
+      { id:6, folder:'inbox', label:'promo', sender:'Figma', email:'hello@figma.com', initial:'F',
+        subject:'New in Figma: variables for everyone', time:'Jun 14', fullTime:'Jun 14, 2026, 3:41 PM', grp:Y, unread:false, starred:false, priority:false,
+        preview:'Ship consistent designs faster with modes, scoping and more.',
+        body:['Variables are now available on every plan.','Define colors, numbers and strings once, then switch modes to preview light, dark and brand themes instantly.','Read the release notes to get started.'], attach:[] },
+      { id:7, folder:'inbox', label:'news', sender:'Stratechery', email:'ben@stratechery.com', initial:'S',
+        subject:'The State of the Smartphone, 2026', time:'Jun 14', fullTime:'Jun 14, 2026, 6:00 AM', grp:Y, unread:true, starred:false, priority:false,
+        preview:'The market has matured, but the strategic questions are only getting sharper.',
+        body:['The smartphone market has matured, but the strategic questions are only getting sharper.','This week: why the replacement cycle stretching past four years reshapes every assumption downstream — from silicon roadmaps to services revenue.','Read the full article on the web.'], attach:[] },
+      { id:8, folder:'inbox', label:'work', sender:'Marcus Lee', email:'marcus@northwind.co', initial:'M',
+        subject:'Re: onboarding checklist', time:'Jun 12', fullTime:'Jun 12, 2026, 2:12 PM', grp:E, unread:false, starred:false, priority:false,
+        preview:'Thanks — I\u2019ve updated the doc with the security steps you flagged.',
+        body:['Thanks for the review.','I\u2019ve updated the onboarding doc with the security steps you flagged — SSO enrollment now comes before device provisioning. Let me know if that ordering works.','Marcus'], attach:[] },
+      { id:9, folder:'inbox', label:'finance', sender:'Stripe', email:'receipts@stripe.com', initial:'S',
+        subject:'Payout of $4,208.11 is on the way', time:'Jun 12', fullTime:'Jun 12, 2026, 9:30 AM', grp:E, unread:false, starred:true, priority:false,
+        preview:'Your payout is expected to arrive in your bank account by April 18.',
+        body:['A payout of $4,208.11 is on its way to your bank account ending 8820.','Expected arrival: April 18. This payout covers 47 charges from April 8–14.','View the payout breakdown in your dashboard.'], attach:[] },
+      { id:10, folder:'inbox', label:'work', sender:'Calendar', email:'calendar@northwind.co', initial:'C',
+        subject:'Invitation: Design sync @ 2:00 PM', time:'Jun 11', fullTime:'Jun 11, 2026, 8:00 AM', grp:E, unread:false, starred:false, priority:false,
+        preview:'Recurring · Tuesdays 2:00–2:30 PM · Meet link attached.',
+        body:['You have been invited to \u201cDesign sync\u201d.','When: Tuesdays, 2:00–2:30 PM (recurring). Where: Meet link in the invite.','Respond yes, no, or maybe from your calendar.'], attach:[] },
+      { id:11, folder:'inbox', label:'promo', sender:'Amazon', email:'ship@amazon.com', initial:'a',
+        subject:'Your package is arriving today', time:'Jun 8', fullTime:'Jun 8, 2026, 11:04 AM', grp:E, unread:false, starred:false, priority:false,
+        preview:'Out for delivery: USB-C cable, 2m and 1 other item.',
+        body:['Your package is out for delivery and arriving today.','Items: USB-C cable (2m) and 1 other. Track your package for a live delivery window.','Thanks for shopping with us.'], attach:[] },
+      { id:12, folder:'inbox', label:'social', sender:'Slack', email:'no-reply@slack.com', initial:'#',
+        subject:'New activity in #design-crit', time:'Jun 8', fullTime:'Jun 8, 2026, 10:22 AM', grp:E, unread:false, starred:false, priority:false,
+        preview:'Ana mentioned you: can you take the inbox row states?',
+        body:['You have new activity in #design-crit.','Ana Ruiz mentioned you: \u201c@you can you take the inbox row states before standup?\u201d','Open Slack to reply.'], attach:[] },
+      { id:101, folder:'sent', label:'work', sender:'Me', email:'you@northwind.co', initial:'L',
+        subject:'Re: Q3 roadmap review — a couple notes', time:'10:05 AM', fullTime:'Jun 15, 2026, 10:05 AM', grp:'Today', unread:false, starred:false, priority:false,
+        preview:'Looks strong. One question on slide 6 about the staffing assumption.',
+        body:['Looks strong overall.','One question on slide 6 — is the staffing assumption net of the two open reqs, or does it assume both close in Q3? Happy to talk it through Thursday.'], attach:[] },
+      { id:102, folder:'sent', label:'travel', sender:'Me', email:'you@northwind.co', initial:'L',
+        subject:'Hotel for the Seattle trip', time:'Jun 14', fullTime:'Jun 14, 2026, 6:30 PM', grp:'Yesterday', unread:false, starred:false, priority:false,
+        preview:'Booked the Cascade downtown, checking in the 19th. Confirmation forwarded.',
+        body:['Booked the Cascade downtown, checking in the 19th for two nights.','Confirmation forwarded separately. Let me know if you want to grab dinner the first night.'], attach:[] },
+      { id:201, folder:'drafts', label:'work', sender:'Draft', email:'', initial:'D',
+        subject:'Follow-up: vendor security review', time:'11:20 AM', fullTime:'Saved Today, 11:20 AM', grp:'Today', unread:false, starred:false, priority:false,
+        preview:'Hi team — circling back on the outstanding items from the vendor…',
+        body:['Hi team — circling back on the outstanding items from the vendor security review.'], attach:[] },
+      { id:301, folder:'archive', label:'finance', sender:'IRS', email:'no-reply@irs.gov', initial:'I',
+        subject:'Your e-file was accepted', time:'Apr 2', fullTime:'Apr 2, 2026, 4:40 PM', grp:'Earlier', unread:false, starred:false, priority:false,
+        preview:'Your 2025 federal return has been accepted for processing.',
+        body:['Your 2025 federal return has been accepted for processing.','Refunds are typically issued within 21 days. Keep this notice for your records.'], attach:[] },
+      { id:401, folder:'spam', label:'promo', sender:'Prize Center', email:'prize@sketchy.biz', initial:'!',
+        subject:'You have WON — claim now!!!', time:'Apr 1', fullTime:'Apr 1, 2026, 3:12 AM', grp:'Earlier', unread:false, starred:false, priority:false,
+        preview:'Congratulations!!! Click here immediately to claim your reward.',
+        body:['This message was flagged as spam.','Congratulations!!! You have been selected. Click here immediately to claim your reward before it expires.'], attach:[] },
+    ];
+  }
+
+  accentHex(){ return this.state.accent || this.ACCENTS[this.props.accent] || this.ACCENTS.blue; }
+  density(){ return this.state.density || this.props.density || 'comfortable'; }
+
+  toast(msg){ if(this._toastT) clearTimeout(this._toastT); this.setState({toast:msg}); this._toastT=setTimeout(()=>this.setState({toast:null}),2200); }
+
+  selectFolder(f){ this.setState({folder:f,activeLabel:null,selectedId:null,query:'',view:'mail',sel:{}}); }
+  selectLabel(l){ const cur=this.state.activeLabel===l; this.setState({activeLabel:cur?null:l,selectedId:null,query:'',view:'mail',sel:{}}); }
+  openEmail(id){ this.setState(s=>({selectedId:id,view:'mail',emails:s.emails.map(e=>e.id===id?{...e,unread:false}:e)})); }
+  toggleStar(id){ this.setState(s=>({emails:s.emails.map(e=>e.id===id?{...e,starred:!e.starred}:e)})); }
+  archive(id){ this.setState(s=>({emails:s.emails.map(e=>e.id===id?{...e,folder:'archive'}:e),selectedId:s.selectedId===id?null:s.selectedId})); this.toast('Conversation archived'); }
+  trash(id){ this.setState(s=>({emails:s.emails.map(e=>e.id===id?{...e,folder:'trash'}:e),selectedId:s.selectedId===id?null:s.selectedId})); this.toast('Conversation moved to Trash'); }
+  toggleSel(id){ this.setState(s=>{ const sel={...s.sel}; if(sel[id]) delete sel[id]; else sel[id]=true; return {sel}; }); }
+  selectAllVisible(){ const list=this.currentList(); const all=list.length>0&&list.every(e=>this.state.sel[e.id]); if(all){ this.setState({sel:{}}); } else { const sel={}; list.forEach(e=>sel[e.id]=true); this.setState({sel}); } }
+  bulkArchive(){ const ids=this.state.sel; if(!Object.keys(ids).length) return this.toast('No conversations selected'); this.setState(s=>({emails:s.emails.map(e=>ids[e.id]?{...e,folder:'archive'}:e),sel:{},selectedId:ids[s.selectedId]?null:s.selectedId})); this.toast('Conversations archived'); }
+  bulkTrash(){ const ids=this.state.sel; if(!Object.keys(ids).length) return this.toast('No conversations selected'); this.setState(s=>({emails:s.emails.map(e=>ids[e.id]?{...e,folder:'trash'}:e),sel:{},selectedId:ids[s.selectedId]?null:s.selectedId})); this.toast('Conversations moved to Trash'); }
+  bulkRead(){ const ids=this.state.sel; if(!Object.keys(ids).length) return this.toast('No conversations selected'); this.setState(s=>({emails:s.emails.map(e=>ids[e.id]?{...e,unread:false}:e),sel:{}})); this.toast('Marked as read'); }
+  refresh(){ this.toast('Inbox is up to date'); }
+  setQuery(v){ this.setState({query:v,selectedId:null,view:'mail'}); }
+  clearSearch(){ this.setState({query:''}); }
+
+  openCompose(pre){ this.setState({composeOpen:true,compose:{to:'',subject:'',body:'',...(pre||{})}}); }
+  reply(){ const e=this.currentEmail(); if(!e) return; this.openCompose({to:e.email,subject:e.subject.startsWith('Re:')?e.subject:'Re: '+e.subject,body:'\n\nOn '+e.fullTime+', '+e.sender+' wrote:\n'}); }
+  setCompose(k,v){ this.setState(s=>({compose:{...s.compose,[k]:v}})); }
+  send(){ const c=this.state.compose; const id=Date.now(); const nm=(c.subject||'(no subject)'); this.setState(s=>({emails:[{id,folder:'sent',label:'work',sender:'Me',email:'you@northwind.co',initial:'L',subject:nm,time:'now',fullTime:'Today',grp:'Today',unread:false,starred:false,priority:false,preview:(c.body||'').trim().slice(0,90),body:(c.body||'').split('\n').filter(Boolean),attach:[]},...s.emails],composeOpen:false,compose:{to:'',subject:'',body:''}})); this.toast('Message sent'); }
+  discard(){ this.setState({composeOpen:false,compose:{to:'',subject:'',body:''}}); }
+
+  openSettings(){ this.setState({view:'settings',selectedId:null,sel:{}}); }
+  backToMail(){ this.setState({view:'mail'}); }
+  setDensity(d){ this.setState({density:d}); }
+  setAccent(a){ this.setState({accent:this.ACCENTS[a]}); }
+  togglePane(){ this.setState(s=>({paneRight:!s.paneRight})); }
+  toggleKeys(){ this.setState(s=>({shortcuts:!s.shortcuts})); }
+  setSignature(v){ this.setState({signature:v}); }
+
+  currentList(){
+    const s=this.state; let list;
+    if(s.query){ const q=s.query.toLowerCase(); list=s.emails.filter(e=>e.folder!=='trash'&&e.folder!=='spam'&&(e.sender.toLowerCase().includes(q)||e.subject.toLowerCase().includes(q)||e.preview.toLowerCase().includes(q))); }
+    else if(s.activeLabel){ list=s.emails.filter(e=>e.label===s.activeLabel&&e.folder!=='trash'&&e.folder!=='spam'); }
+    else if(s.folder==='starred'){ list=s.emails.filter(e=>e.starred&&e.folder!=='trash'); }
+    else { list=s.emails.filter(e=>e.folder===s.folder); }
+    return list;
+  }
+  currentEmail(){ return this.state.emails.find(e=>e.id===this.state.selectedId)||null; }
+
+  hashColor(str){ const c=['#0b57d0','#188038','#a142f4','#e8710a','#d93025','#12a4af','#c5221f','#1a73e8']; let h=0; for(let i=0;i<str.length;i++) h=str.charCodeAt(i)+((h<<5)-h); return c[Math.abs(h)%c.length]; }
+
+  renderVals(){
+    const s=this.state, A=this.accentHex();
+    const activeBg = A+'22', activeText = A;
+    const dens=this.density();
+    const list=this.currentList();
+    const counts={}; this.FOLDERS.forEach(f=>{ counts[f.id]= f.id==='starred' ? s.emails.filter(e=>e.starred&&e.folder!=='trash').length : s.emails.filter(e=>e.folder===f.id).length; });
+    const unreadInbox=s.emails.filter(e=>e.folder==='inbox'&&e.unread).length;
+
+    const navBase='display:flex;align-items:center;gap:18px;width:100%;border:none;background:none;cursor:pointer;padding:8px 12px 8px 24px;font-size:14px;color:#202124;border-radius:0 16px 16px 0;height:32px;margin:1px 0;';
+    const folderActive=(id)=> s.view==='mail' && !s.activeLabel && !s.query && s.folder===id;
+    const F={};
+    this.FOLDERS.forEach(f=>{
+      const active=folderActive(f.id);
+      const uc = f.id==='inbox' ? unreadInbox : counts[f.id];
+      F[f.id]={ style:navBase + (active?`background:${activeBg};color:${activeText};font-weight:700;`:''),
+        cls: active?'g-nav-active':'g-nav', iconColor: active?activeText:'#5f6368',
+        count: uc>0 ? uc : '', countColor: active?activeText:'#5f6368',
+        onClick:()=>this.selectFolder(f.id) };
+    });
+
+    const labelsList=Object.keys(this.LABELS).map(k=>{
+      const L=this.LABELS[k], active=s.activeLabel===k;
+      const style=navBase + (active?`background:${L.bg};color:${L.fg};font-weight:600;`:'');
+      return { name:L.n, color:L.c, cls: active?'g-nav-active':'g-nav', style,
+        count:s.emails.filter(e=>e.label===k&&e.folder!=='trash').length||'', onClick:()=>this.selectLabel(k) };
+    });
+
+    const order=['Today','Yesterday','Earlier'];
+    const grpSet=[]; list.forEach(e=>{ if(!grpSet.includes(e.grp)) grpSet.push(e.grp); });
+    grpSet.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+    const groups=grpSet.map(gl=>({ label:gl, items:list.filter(e=>e.grp===gl).map(e=>this.prepRow(e,A)) }));
+
+    const cur=this.currentEmail();
+    const curFolder = cur ? (this.FOLDERS.find(f=>f.id===cur.folder)||{name:'Inbox'}).name : '';
+    const curVals = cur ? {
+      subject:cur.subject, sender:cur.sender, email:cur.email, initial:cur.initial,
+      avatarColor:this.hashColor(cur.sender+cur.email), folderLabel:curFolder,
+      fullTime:cur.fullTime, body:cur.body, hasAttach:cur.attach.length>0, attach:cur.attach,
+      attachLabel: cur.attach.length+(cur.attach.length===1?' attachment':' attachments'),
+      starChar:cur.starred?'★':'☆', starColor:cur.starred?'#f9ab00':'#5f6368',
+      onStar:()=>this.toggleStar(cur.id), onArchive:()=>this.archive(cur.id), onTrash:()=>this.trash(cur.id), onReply:()=>this.reply(),
+    } : {};
+
+    const selCount=Object.keys(s.sel).length;
+    const allSelected = list.length>0 && list.every(e=>s.sel[e.id]);
+    const searchActive = s.searchFocus || !!s.query;
+
+    // settings
+    const densityOpts=['comfortable','compact'].map(d=>({ label: d.charAt(0).toUpperCase()+d.slice(1), style:`border:1px solid ${dens===d?A:'#dadce0'};background:${dens===d?A+'14':'#fff'};color:${dens===d?A:'#202124'};border-radius:18px;padding:8px 18px;cursor:pointer;font-size:13px;`, onClick:()=>this.setDensity(d) }));
+    const accentOpts=Object.keys(this.ACCENTS).map(a=>{ const hex=this.ACCENTS[a]; const on=A===hex; return { name:a, style:`width:30px;height:30px;border-radius:50%;border:2px solid ${on?'#202124':'transparent'};background:${hex};cursor:pointer;box-shadow:0 0 0 2px #fff inset;`, onClick:()=>this.setAccent(a) }; });
+    const toggle=(on)=>`position:relative;width:40px;height:22px;border:none;border-radius:11px;background:${on?A:'#bdc1c6'};cursor:pointer;flex:none;transition:background .14s;`;
+    const knob=(on)=>`position:absolute;top:3px;${on?'right:3px':'left:3px'};width:16px;height:16px;border-radius:50%;background:#fff;transition:all .14s;`;
+
+    return {
+      onCompose:()=>this.openCompose(), onSettings:()=>this.openSettings(),
+      F, labelsList,
+
+      query:s.query, hasQuery:!!s.query, onSearch:(e)=>this.setQuery(e.target.value),
+      onSearchFocus:()=>this.setState({searchFocus:true}), onSearchBlur:()=>this.setState({searchFocus:false}),
+      onClearSearch:()=>this.clearSearch(),
+      searchBg: searchActive?'#fff':'#eaf1fb',
+      searchRadius: searchActive?'8px':'8px',
+      searchShadow: searchActive?'0 1px 6px rgba(32,33,36,.18)':'none',
+
+      isMail:s.view==='mail', isSettings:s.view==='settings',
+      paneCols: (s.view==='settings') ? 'minmax(0,1fr)' : (s.paneRight ? 'minmax(340px,420px) minmax(0,1fr)' : 'minmax(0,1fr)'),
+      paneOn:s.paneRight, listBorder: s.paneRight?'1px solid #f1f3f4':'none',
+      pageLabel: '1–'+list.length+' of '+list.length,
+
+      onSelectAll:()=>this.selectAllVisible(),
+      selAllStyle:'width:40px;height:40px;border:none;background:none;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;',
+      selAllBox:`width:18px;height:18px;border:2px solid ${allSelected?A:'#5f6368'};border-radius:3px;background:${allSelected?A:'#fff'};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;line-height:1;`,
+      selAllMark: allSelected?'✓':(selCount>0?'–':''),
+      hasSel:selCount>0,
+      onBulkArchive:()=>this.bulkArchive(), onBulkTrash:()=>this.bulkTrash(), onBulkRead:()=>this.bulkRead(), onRefresh:()=>this.refresh(),
+
+      groups, listEmpty:list.length===0,
+      hasCurrent:!!cur, noCurrent:!cur, cur:curVals,
+
+      composeOpen:s.composeOpen, compose:s.compose,
+      onComposeTo:(e)=>this.setCompose('to',e.target.value),
+      onComposeSubject:(e)=>this.setCompose('subject',e.target.value),
+      onComposeBody:(e)=>this.setCompose('body',e.target.value),
+      onSend:()=>this.send(), onDiscard:()=>this.discard(),
+
+      densityOpts, accentOpts,
+      onTogglePane:()=>this.togglePane(), paneToggleStyle:toggle(s.paneRight), paneKnobStyle:knob(s.paneRight),
+      onToggleKeys:()=>this.toggleKeys(), keysToggleStyle:toggle(s.shortcuts), keysKnobStyle:knob(s.shortcuts),
+      signature:s.signature, onSignature:(e)=>this.setSignature(e.target.value),
+      onBackToMail:()=>this.backToMail(),
+
+      toast:s.toast, hasToast:!!s.toast,
+    };
+  }
+
+  prepRow(e,A){
+    const s=this.state, L=this.LABELS[e.label], open=s.selectedId===e.id, checked=!!s.sel[e.id];
+    const dens=this.density();
+    const pad = dens==='compact' ? '6px 12px' : '10px 16px';
+    const rowBg = checked? '#c2dbff' : open? '#e8f0fe' : '#fff';
+    const senderStyle=`flex:0 1 auto;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${e.unread?'color:#202124;font-weight:700;':'color:#202124;font-weight:400;'}`;
+    const subjectStyle=`font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;${e.unread?'color:#202124;font-weight:600;':'color:#5f6368;font-weight:400;'}`;
+    const chipStyle=`flex:none;display:inline-flex;align-items:center;padding:1px 8px;border-radius:4px;background:${L.bg};color:${L.fg};font-size:11px;font-weight:500;`;
+    return {
+      sender:e.sender, subject:e.subject, preview:e.preview, time:e.time, pad, rowBg,
+      chip:L.n, chipStyle, senderStyle, subjectStyle,
+      dateColor: e.unread?'#202124':'#5f6368', dateWeight: e.unread?'700':'400',
+      starChar:e.starred?'★':'☆',
+      starStyle:`flex:none;border:none;background:none;cursor:pointer;font-size:17px;line-height:1;padding:0;color:${e.starred?'#f9ab00':'#c5c9ce'};`,
+      checkMark: checked?'✓':'',
+      checkStyle:`flex:none;margin-top:2px;width:18px;height:18px;border:2px solid ${checked?A:'#5f6368'};border-radius:3px;background:${checked?A:'#fff'};color:#fff;cursor:pointer;font-size:12px;line-height:1;padding:0;display:flex;align-items:center;justify-content:center;`,
+      onOpen:()=>this.openEmail(e.id),
+      onStar:(ev)=>{ ev.stopPropagation(); this.toggleStar(e.id); },
+      onSel:(ev)=>{ ev.stopPropagation(); this.toggleSel(e.id); },
+    };
+  }
+}
+</script>
+</body>
+</html>
