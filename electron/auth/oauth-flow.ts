@@ -34,7 +34,6 @@ import { isLinkableDomain, LINKABLE_DOMAINS } from './account-targets';
 // Types
 //===========================
 
-
 /** A token endpoint that answered with an error, carrying Google's own error code */
 class TokenEndpointError extends Error {
   constructor(
