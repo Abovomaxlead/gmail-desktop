@@ -45,9 +45,16 @@ const fakeNet = {
 // through `createdViews` and fire the events consentCode listens for.
 class FakeWebContents {
   private handlers = new Map<string, Handler[]>();
-  loadURL = vi.fn(() => Promise.resolve());
+  loadURL = vi.fn(() => nextLoad);
   close = vi.fn();
+  focus = vi.fn();
   private destroyed = false;
+
+  constructor() {
+    this.on('destroyed', () => {
+      this.destroyed = true;
+    });
+  }
 
   on(event: string, fn: Handler): void {
     const fns = this.handlers.get(event) ?? [];
@@ -69,10 +76,16 @@ class FakeWebContentsView {
   setBounds(): void {}
   constructor() {
     createdViews.push(this);
+    this.webContents.on('destroyed', () => {
+      (this as { webContents?: FakeWebContents }).webContents = undefined;
+    });
   }
 }
 
 let createdViews: FakeWebContentsView[] = [];
+
+// what the next view's loadURL answers with; set before connectAccount to hold the load open
+let nextLoad: Promise<void> = Promise.resolve();
 
 
 beforeEach(() => {
@@ -84,6 +97,7 @@ beforeEach(() => {
     exports: { net: fakeNet, WebContentsView: FakeWebContentsView },
   } as unknown as NodeJS.Module;
   respond = null;
+  nextLoad = Promise.resolve();
   requestCount = 0;
   createdViews = [];
 });
@@ -118,25 +132,6 @@ function fakeStore(initial: Record<string, StoredToken>) {
 }
 
 describe('connectAccount', () => {
-  // No window is passed on purpose: reaching the consent view at all would throw on it,
-  // so returning an answer proves the address was refused before anything was opened.
-  const noWindow = null as unknown as BrowserWindow;
-
-  it('refuses an address outside the work domain before opening consent', async () => {
-    const { store, written } = fakeStore({});
-    const result = await connectAccount(noWindow, 'persist:test', cfg, store, 'luca@gmail.com', NOW);
-    expect(result.ok).toBe(false);
-    expect(result).toMatchObject({ error: expect.stringContaining('abovomaxlead.nl') });
-    expect(written).toEqual([]);
-  });
-
-  it('stores nothing for a refused address, even one it already had a token for', async () => {
-    const { store, map, written } = fakeStore({ 'luca@gmail.com': expired() });
-    await connectAccount(noWindow, 'persist:test', cfg, store, 'luca@gmail.com', NOW);
-    expect(written).toEqual([]);
-    expect(map.get('luca@gmail.com')?.accessToken).toBe('oud');
-  });
-
   it('settles with an error and detaches the view when the consent page fails to load', async () => {
     const { store, written } = fakeStore({});
     const removeChildView = vi.fn();
@@ -168,12 +163,71 @@ describe('connectAccount', () => {
 
     const pending = connectAccount(win, 'persist:test', cfg, store, 'luca@abovomaxlead.nl', NOW);
     const view = createdViews[0];
+    const contents = view.webContents;
     view.webContents.emit('did-fail-load', {}, -105, 'ERR_NAME_NOT_RESOLVED', 'https://ads.example', false);
-    view.webContents.emit('destroyed');
+    contents.emit('destroyed');
 
     const result = await pending;
     expect(result.ok).toBe(false);
     expect(removeChildView).toHaveBeenCalledWith(view);
+  });
+});
+
+// Google refuses some clients on a page of its own and never redirects back, and the view
+// lies over the whole window.
+describe('connectAccount on a consent page that never redirects', () => {
+  function start() {
+    const { store, written } = fakeStore({});
+    const removeChildView = vi.fn();
+    const win = {
+      getContentSize: () => [800, 600],
+      contentView: { addChildView: vi.fn(), removeChildView },
+    } as unknown as BrowserWindow;
+    const result = connectAccount(win, 'persist:test', cfg, store, 'luca@gmail.com', NOW);
+    const view = createdViews[createdViews.length - 1];
+    return { view, removeChildView, written, result };
+  }
+
+  const key = (contents: FakeWebContents, name: string) =>
+    contents.emit('before-input-event', { preventDefault: () => undefined }, { type: 'keyDown', key: name });
+
+  it('ends and closes the view on its OAuth error page', async () => {
+    const { view, removeChildView, written, result } = start();
+    view.webContents.emit('did-navigate', {}, 'https://accounts.google.com/signin/oauth/error?authError=x', 200);
+    await expect(result).resolves.toEqual({ ok: false, error: 'Google weigerde de toestemming' });
+    expect(removeChildView).toHaveBeenCalledWith(view);
+    expect(view.webContents.close).toHaveBeenCalled();
+    expect(written).toEqual([]);
+  });
+
+  it('is cancelled with Escape, even while the page is still loading', async () => {
+    nextLoad = new Promise<void>(() => undefined);
+    const { view, removeChildView, result } = start();
+    key(view.webContents, 'Escape');
+    await expect(result).resolves.toEqual({ ok: false, error: 'geannuleerd' });
+    expect(removeChildView).toHaveBeenCalledWith(view);
+    expect(view.webContents.close).toHaveBeenCalled();
+  });
+
+  it('returns a result when the view is destroyed under it', async () => {
+    const { view, removeChildView, written, result } = start();
+    view.webContents.emit('destroyed');
+    await expect(result).resolves.toEqual({ ok: false, error: 'toestemmingsvenster gesloten' });
+    expect(removeChildView).toHaveBeenCalledWith(view);
+    expect(written).toEqual([]);
+  });
+
+  it('stays open on the sign-in pages and on other keys', async () => {
+    const { view, removeChildView, result } = start();
+    view.webContents.emit('did-navigate', {}, 'https://accounts.google.com/signin/oauth/consent', 200);
+    view.webContents.emit('did-navigate', {}, 'https://sso.example.com/signin/oauth/error', 200);
+    for (const status of [403, 429, 503]) {
+      view.webContents.emit('did-navigate', {}, 'https://accounts.google.com/o/oauth2/v2/auth', status);
+    }
+    key(view.webContents, 'a');
+    expect(removeChildView).not.toHaveBeenCalled();
+    key(view.webContents, 'Escape');
+    await result;
   });
 });
 

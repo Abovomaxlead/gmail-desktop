@@ -17,13 +17,13 @@ import {
   refreshBody,
   applyTokenResponse,
   parseCallback,
+  isConsentRefusal,
   pkce,
   isExpired,
   TOKEN_ENDPOINT,
   type OAuthConfig,
   type StoredToken,
 } from './google-oauth';
-import { ALLOWED_EMAIL_DOMAINS, isAllowedAccount } from './account-domain';
 import { memoise } from '../core/concurrency';
 import { notifyLog } from '../notify/notify-log';
 import type { OAuthStore } from './oauth-store';
@@ -87,10 +87,6 @@ export async function connectAccount(
   email: string,
   now = Date.now(),
 ): Promise<{ ok: true } | { ok: false; error: string }> {
-  if (!isAllowedAccount(email)) {
-    return { ok: false, error: `Alleen accounts van ${domainList()} kunnen gekoppeld worden` };
-  }
-
   const { verifier, challenge } = pkce();
   const consent = await consentCode(win, partition, cfg, challenge, email);
   if ('error' in consent) return { ok: false, error: consent.error };
@@ -219,16 +215,6 @@ export type { StoredToken };
 //===========================
 
 /**
- * The allowed domains as they are read out in the refusal
- *
- * @returns '@one.nl' or '@one.nl of @two.nl'
- * @private
- */
-function domainList(): string {
-  return ALLOWED_EMAIL_DOMAINS.map((d) => `@${d}`).join(' of ');
-}
-
-/**
  * Saves a refreshed token only if the account is still linked
  *
  * @param store
@@ -308,6 +294,8 @@ async function consentCode(
 ): Promise<{ code: string } | { error: string }> {
   const { WebContentsView } = require('electron') as typeof import('electron');
   const view = new WebContentsView({ webPreferences: { partition, contextIsolation: true } });
+  // Held: a destroyed view no longer has a webContents to reach through
+  const contents = view.webContents;
   const [width, height] = win.getContentSize();
   view.setBounds({ x: 0, y: 0, width, height });
   win.contentView.addChildView(view);
@@ -327,10 +315,20 @@ async function consentCode(
       e.preventDefault();
       settleWith(result.code ? { code: result.code } : { error: result.error ?? 'onbekende fout' });
     };
-    view.webContents.on('will-navigate', onNavigate);
-    view.webContents.on('will-redirect', onNavigate);
-    view.webContents.on('destroyed', () => settleWith({ error: 'toestemmingsvenster gesloten' }));
-    view.webContents.on('did-fail-load', (_e, _code, _description, _url, isMainFrame) => {
+    contents.on('will-navigate', onNavigate);
+    contents.on('will-redirect', onNavigate);
+    contents.on('destroyed', () => settleWith({ error: 'toestemmingsvenster gesloten' }));
+    contents.on('did-navigate', (_e, url) => {
+      if (isConsentRefusal(url)) settleWith({ error: 'Google weigerde de toestemming' });
+    });
+    // The view covers the whole window, so Escape is the way out without waiting for the
+    // timeout on a page that never redirects and is not recognised above.
+    contents.on('before-input-event', (e, input) => {
+      if (input.type !== 'keyDown' || input.key !== 'Escape') return;
+      e.preventDefault();
+      settleWith({ error: 'geannuleerd' });
+    });
+    contents.on('did-fail-load', (_e, _code, _description, _url, isMainFrame) => {
       // A sub-frame (ad, tracker, favicon) failing is routine noise; only the page itself matters.
       if (isMainFrame) settleWith({ error: 'laden van de toestemmingspagina mislukt' });
     });
@@ -340,17 +338,17 @@ async function consentCode(
     );
   });
 
-  try {
-    await view.webContents.loadURL(authUrl({ clientId: cfg.clientId, challenge, loginHint }));
-  } catch (e) {
-    settleWith({ error: `laden mislukt: ${(e as Error).message}` });
-  }
+  // Not awaited: a load that hangs must not hold back a cancel
+  contents
+    .loadURL(authUrl({ clientId: cfg.clientId, challenge, loginHint }))
+    .catch((e: Error) => settleWith({ error: `laden mislukt: ${e.message}` }));
+  contents.focus();
 
   const result = await done;
   try {
     win.contentView.removeChildView(view);
   } catch {
   }
-  if (!view.webContents.isDestroyed()) view.webContents.close();
+  if (!contents.isDestroyed()) contents.close();
   return result;
 }

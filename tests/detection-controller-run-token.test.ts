@@ -36,7 +36,7 @@ vi.mock('../electron/core/runtime', () => ({
     ensureView: (ref: { index: number }) => state.ensured.push(ref.index),
     discardView: (key: string) => state.discarded.push(key),
     activeKey: () => 'u0',
-    pushMailDropAllowed: vi.fn(),
+    pushMailDropReady: vi.fn(),
   },
   oauthTokens: { get: () => undefined, remove: vi.fn() },
   prefs: { getAll: () => ({ reneMode: false }) },
@@ -80,7 +80,6 @@ vi.mock('../electron/auth/oauth-flow', () => ({
       }),
   ),
 }));
-vi.mock('../electron/auth/account-domain', () => ({ isAllowedAccount: () => true }));
 vi.mock('../electron/auth/token-revoke', () => ({ revokeRefreshToken: vi.fn() }));
 vi.mock('../electron/auth/oauth-config', () => ({ oauthConfig: () => ({}) }));
 vi.mock('../electron/gmail/gmail-api', () => ({ stopWatch: vi.fn() }));
@@ -148,5 +147,22 @@ describe('an identity report from a view the walk no longer owns', () => {
 
     expect(state.profiles.map((p) => p.email)).toEqual(['existing@example.nl']);
     expect(state.ensured).toEqual([]);
+  });
+});
+
+describe('a declined consent', () => {
+  it('still registers the account for reading, and walks on once', async () => {
+    state.profiles.push({ ref: { kind: 'authuser', index: 0 }, kind: 'authuser', email: 'existing@example.nl' });
+
+    addAccount();
+    onIdentity(1, identity('declined@gmail.com'));
+    state.ensured = [];
+    resolveConsent!({ ok: false, error: 'geannuleerd' });
+    for (let i = 0; i < 5; i += 1) await Promise.resolve();
+
+    expect(state.profiles.map((p) => p.email)).toEqual(['existing@example.nl', 'declined@gmail.com']);
+    expect(state.discarded).toEqual([]);
+    expect(state.switched).toEqual([1]);
+    expect(state.ensured).toEqual([2]);
   });
 });

@@ -72,7 +72,7 @@ describe('nativeLabels — the update popup and notifications', () => {
 
   it('keeps the address and the error in the account notice', () => {
     for (const [locale, rene] of [['en', false], ['nl', false], ['en', true]] as const) {
-      const body = nativeLabels(locale, rene).accountNotAddedBody('a@b.com', 'boom');
+      const body = nativeLabels(locale, rene).accountNotLinkedBody('a@b.com', 'boom');
       expect(body).toContain('a@b.com');
       expect(body).toContain('boom');
     }

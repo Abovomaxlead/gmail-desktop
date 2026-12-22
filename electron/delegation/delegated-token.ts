@@ -7,7 +7,7 @@
 // cached per mailbox, or every drag would cost a fresh mint and a delegates-list read.
 
 
-import { NOT_A_DELEGATE, REQUESTER_TOKEN_INVALID } from './delegated-access';
+import { REQUESTER_REFUSED, REQUESTER_TOKEN_INVALID } from './delegated-access';
 
 
 //===========================
@@ -84,7 +84,7 @@ export function cacheEntry(accessToken: string, expiresInSeconds: number, now: n
  * @returns true for statuses that are specific to the requester just asked
  */
 export function shouldTryAnotherRequester(status: number): boolean {
-  return status === NOT_A_DELEGATE || status === REQUESTER_TOKEN_INVALID;
+  return status === REQUESTER_REFUSED || status === REQUESTER_TOKEN_INVALID;
 }
 
 export interface DelegatedTokenDeps {

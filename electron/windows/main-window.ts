@@ -85,7 +85,6 @@ import { DelegatedStore } from '../delegation/delegated-store';
 import { HiddenStore } from '../accounts/hidden-store';
 import { RecentLabelStore } from '../mail/copy/recent-labels-store';
 import { OAuthStore, type ProtectResult } from '../auth/oauth-store';
-import { dropDisallowedTokens, isAllowedAccount } from '../auth/account-domain';
 import { HistoryStore } from '../gmail/history-store';
 import { MessageIndexStore } from '../mail/copy/message-index';
 import { DownloadHistoryStore } from '../system/download-history';
@@ -152,9 +151,6 @@ export function createWindow(): void {
   setOauthTokens(tokens);
   reportTokenProtection(tokens.protect());
 
-  const dropped = dropDisallowedTokens(tokens);
-
-  if (dropped.length > 0) console.warn('[oauth] unlinked, outside the allowed domain:', dropped);
   setHistory(new HistoryStore(join(app.getPath('userData'), 'gmail-history.json')));
   setMessageIndex(new MessageIndexStore(join(app.getPath('userData'), 'message-index.json')));
   setDownloadHistory(new DownloadHistoryStore(join(app.getPath('userData'), 'downloads.json')));
@@ -204,10 +200,7 @@ export function createWindow(): void {
     (acctKey, payload) => void handleMailDrop(acctKey, payload).catch(() => {}),
     () => raiseOverlays(),
 
-    (acctKey) => {
-      const email = profiles.find((p) => keyOf(p) === acctKey)?.email;
-      return email ? isAllowedAccount(email) : null;
-    },
+    (acctKey) => profiles.some((p) => keyOf(p) === acctKey),
     // What a view says once it has crashed too often to keep reloading. Built here because the
     // wording needs the locale, Rene mode, the theme and the address -- none of which the view
     // manager may reach into without importing runtime.ts, which imports it.

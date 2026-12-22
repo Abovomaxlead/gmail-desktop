@@ -25,7 +25,7 @@ import {
 } from '../core/runtime';
 import { forceRefresh, grantRejected } from './oauth-flow';
 import { hasScopes, renewalDue } from './google-oauth';
-import { linkableOwnEmails } from './account-domain';
+import { linkableOwnEmails } from './account-targets';
 import { oauthConfig } from './oauth-config';
 import { accountOAuthStatuses, accountsNeedingReconnect, bannerBounds } from './oauth-health';
 import type { ReconnectAccount } from '../../renderer/lib/reconnect';

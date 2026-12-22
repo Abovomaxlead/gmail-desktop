@@ -153,7 +153,7 @@ function fakeWin(): FakeWin {
 
 function manager(
   win: FakeWin,
-  mayDragToSave?: (accountKey: string) => boolean | null,
+  isAccountKnown?: (accountKey: string) => boolean,
   crashPageUrl?: (accountKey: string) => string,
   hostFor?: (accountKey: string) => FakeWin | null,
 ) {
@@ -170,7 +170,7 @@ function manager(
     () => 1,
     () => {},
     () => {},
-    mayDragToSave,
+    isAccountKnown,
     crashPageUrl,
     hostFor as never,
   );
@@ -230,63 +230,49 @@ describe('ProfileViewManager funnel guard', () => {
   });
 });
 
-// The dropzone is the way work mail is filed, so a mailbox outside the work domain must not
-// be offered one: what it would file is private mail, into a mailbox the restriction exists
-// to keep private mail out of. The view asks before it builds the strip, and the answer has
-// to reach it — an answer that never arrives leaves no strip, which is the safe side, but a
-// wrong `true` would put one in a private mailbox.
-describe('who may offer drag-to-save', () => {
+// The view asks before it builds the dropzone, and is answered once its account is known.
+describe('offering drag-to-save', () => {
   const askFrom = (win: FakeWin, m: ViewManager) => {
     m.ensureView(owned, 'mail', true);
     const view = win.contentView.addChildView.mock.calls[0][0] as {
       webContents: { emit(e: string, ...a: unknown[]): void; sent: Array<{ channel: string; args: unknown[] }> };
     };
-    view.webContents.emit('ipc-message', {}, 'maildrop:allowed-get');
-    return view.webContents.sent.filter((s) => s.channel === 'maildrop:allowed');
+    view.webContents.emit('ipc-message', {}, 'maildrop:ready-get');
+    return view.webContents.sent.filter((s) => s.channel === 'maildrop:ready');
   };
 
-  it('answers a work mailbox with yes', () => {
+  it('answers a mailbox whose account is known', () => {
     const win = fakeWin();
-    expect(askFrom(win, manager(win, () => true))).toEqual([{ channel: 'maildrop:allowed', args: [true] }]);
+    expect(askFrom(win, manager(win, () => true))).toHaveLength(1);
   });
 
-  it('answers a mailbox outside the work domain with no', () => {
+  // Not passing the hook must not turn into a silent refusal: that would take drag-to-save
+  // away from everyone at once.
+  it('answers when no hook was wired', () => {
     const win = fakeWin();
-    expect(askFrom(win, manager(win, () => false))).toEqual([{ channel: 'maildrop:allowed', args: [false] }]);
+    expect(askFrom(win, manager(win))).toHaveLength(1);
   });
 
-  // Not passing the hook is what every caller with no opinion does, and it must not turn into
-  // a silent refusal: that would take drag-to-save away from everyone at once.
-  it('permits when no rule was wired', () => {
+  // A view is built before its account is registered, so the first ask lands while nobody
+  // can name the mailbox. Say nothing, and be asked again.
+  it('says nothing while unknown, and answers once the account is known', () => {
     const win = fakeWin();
-    expect(askFrom(win, manager(win))).toEqual([{ channel: 'maildrop:allowed', args: [true] }]);
+    let known = false;
+    const m = manager(win, () => known);
+    expect(askFrom(win, m)).toEqual([]);
+    known = true;
+    expect(askFrom(win, m)).toHaveLength(1);
   });
 
-  // The case that broke it the first time. A view is built before its account is registered,
-  // so the first ask lands while nobody can name the mailbox. Answering that with false took
-  // the dropzone away from the work mailboxes too, and answering true would hand one to a
-  // private mailbox for the length of the gap. Neither: say nothing, and be asked again.
-  it('says nothing while the mailbox behind the view is unknown', () => {
+  it('can be told ready without having asked', () => {
     const win = fakeWin();
-    expect(askFrom(win, manager(win, () => null))).toEqual([]);
-  });
-
-  it('answers once the address arrives, having said nothing before', () => {
-    const win = fakeWin();
-    let email: string | null = null;
-    const m = manager(win, () => (email === null ? null : email.endsWith('@work.nl')));
+    const m = manager(win);
     m.ensureView(owned, 'mail', true);
     const view = win.contentView.addChildView.mock.calls[0][0] as {
-      webContents: { emit(e: string, ...a: unknown[]): void; sent: Array<{ channel: string; args: unknown[] }> };
+      webContents: { sent: Array<{ channel: string }> };
     };
-    const sent = () => view.webContents.sent.filter((s) => s.channel === 'maildrop:allowed');
-
-    view.webContents.emit('ipc-message', {}, 'maildrop:allowed-get');
-    expect(sent()).toEqual([]);
-
-    email = 'someone@work.nl';
-    view.webContents.emit('ipc-message', {}, 'maildrop:allowed-get');
-    expect(sent()).toEqual([{ channel: 'maildrop:allowed', args: [true] }]);
+    m.pushMailDropReady(accountKey(owned));
+    expect(view.webContents.sent.map((s) => s.channel)).toContain('maildrop:ready');
   });
 });
 

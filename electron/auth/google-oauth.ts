@@ -9,7 +9,6 @@
 // push relay, which maps a connection to an account and closes with 4401 without it.
 
 import { createHash, randomBytes } from 'node:crypto';
-import { ALLOWED_EMAIL_DOMAINS } from './account-domain';
 
 
 
@@ -76,7 +75,7 @@ export function pkce(random: (n: number) => Buffer = randomBytes): Pkce {
  * Builds the consent URL the user is sent to
  *
  * @param opts loginHint preselects an account, scopes defaults to SCOPES
- * @returns the full authorization endpoint URL, limited to the allowed domains
+ * @returns the full authorization endpoint URL
  */
 export function authUrl(opts: {
   clientId: string;
@@ -94,7 +93,6 @@ export function authUrl(opts: {
     access_type: 'offline',
     prompt: 'consent',
     include_granted_scopes: 'true',
-    hd: ALLOWED_EMAIL_DOMAINS.join(','),
   });
   if (opts.loginHint) q.set('login_hint', opts.loginHint);
   return `${AUTH_ENDPOINT}?${q.toString()}`;
@@ -118,6 +116,26 @@ export function parseCallback(url: string): { code?: string; error?: string } | 
   if (error) return { error };
   const code = params.get('code');
   return code ? { code } : { error: 'geen code in de redirect' };
+}
+
+/**
+ * Tells whether the consent page ended on Google's own refusal, which never redirects back
+ *
+ * The path and not the status: a 429 or a 5xx from the sign-in host is no refusal, and the
+ * error page itself answers 200.
+ *
+ * @param url the page that was navigated to
+ * @returns true for Google's OAuth error page
+ */
+export function isConsentRefusal(url: string): boolean {
+  let page: URL;
+  try {
+    page = new URL(url);
+  } catch {
+    return false;
+  }
+  if (page.hostname !== 'accounts.google.com') return false;
+  return page.pathname.startsWith('/signin/oauth/error');
 }
 
 /**

@@ -42,7 +42,7 @@ vi.mock('../electron/core/runtime', () => ({
     ensureView: (ref: { index: number }) => state.ensured.push(ref.index),
     discardView: (key: string) => state.discarded.push(key),
     activeKey: () => 'u0',
-    pushMailDropAllowed: vi.fn(),
+    pushMailDropReady: vi.fn(),
   },
   oauthTokens: { get: () => undefined, remove: vi.fn() },
   prefs: { getAll: () => ({ reneMode: false }) },
@@ -79,7 +79,6 @@ vi.mock('../electron/delegation/delegated-controller', () => ({
   addDelegatedMailboxes: vi.fn(),
 }));
 vi.mock('../electron/auth/oauth-flow', () => ({ connectAccount: vi.fn() }));
-vi.mock('../electron/auth/account-domain', () => ({ isAllowedAccount: () => true }));
 vi.mock('../electron/auth/token-revoke', () => ({ revokeRefreshToken: vi.fn() }));
 vi.mock('../electron/auth/oauth-config', () => ({ oauthConfig: () => null }));
 vi.mock('../electron/gmail/gmail-api', () => ({ stopWatch: vi.fn() }));
