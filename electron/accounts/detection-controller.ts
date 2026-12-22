@@ -18,7 +18,6 @@ import { showToast } from '../toast/toast-presenter';
 import { startMailSync, stopMailboxSync } from '../push/mail-sync-controller';
 import { addDelegatedMailboxes, maybeStartDelegatedApiScan } from '../delegation/delegated-controller';
 import { connectAccount } from '../auth/oauth-flow';
-import { isAllowedAccount } from '../auth/account-domain';
 import { revokeRefreshToken } from '../auth/token-revoke';
 import { oauthConfig } from '../auth/oauth-config';
 import { stopWatch } from '../gmail/gmail-api';
@@ -197,8 +196,8 @@ function registerAccount(
   profiles.sort((a, b) => authIdx(a) - authIdx(b));
   pushProfiles();
   // A view that loaded before this account registered stopped asking after fifteen tries;
-  // this is the push that lets drag-to-save arrive once the answer is finally knowable.
-  manager?.pushMailDropAllowed(keyOf(profile));
+  // this is the push that lets drag-to-save arrive once the account is known.
+  manager?.pushMailDropReady(keyOf(profile));
   refreshNotifyAllowed();
   startMailSync();
   syncCalendarViews();
@@ -214,7 +213,6 @@ async function addAccountAfterConsent(
   const email = identity.email;
   const cfg = oauthConfig();
   const needsConsent =
-    isAllowedAccount(email) &&
     cfg !== null &&
     oauthTokens !== null &&
     !oauthTokens.get(email) &&
@@ -229,19 +227,14 @@ async function addAccountAfterConsent(
     // token is stale and it must not touch that walk's probingIndex or timer.
     if (token !== runToken) return;
     if (!result.ok) {
-      manager?.discardView(keyOfIndex(index), 'mail');
-      if (profiles[0]) switchSurface(authIdx(profiles[0]), 'mail');
       const L = nativeLabels(currentLocale(), prefs?.getAll().reneMode === true);
       showToast({
         kind: 'error',
-        title: L.accountNotAddedTitle,
-        body: L.accountNotAddedBody(email, result.error),
+        title: L.accountNotLinkedTitle,
+        body: L.accountNotLinkedBody(email, result.error),
         persist: true,
       });
       if (prefs) playNotificationSound(prefs.getAll());
-      if (!stopProbing) probe(index + 1, token);
-      else settleDetection();
-      return;
     }
   }
 

@@ -62,12 +62,12 @@ describe('OAuthStore', () => {
     expect(store.get('luca@example.com')?.refreshToken).toBe('RT');
   });
 
-  it('keeps accounts apart and lists them', () => {
+  it('keeps accounts apart', () => {
     const store = new OAuthStore(newPath(), crypto);
     store.set('a@b.c', token({ accessToken: 'EEN' }));
     store.set('d@e.f', token({ accessToken: 'TWEE' }));
     expect(store.get('a@b.c')?.accessToken).toBe('EEN');
-    expect(store.connected().sort()).toEqual(['a@b.c', 'd@e.f']);
+    expect(store.get('d@e.f')?.accessToken).toBe('TWEE');
   });
 
   it('removes one account without touching the others', () => {
@@ -77,7 +77,6 @@ describe('OAuthStore', () => {
     store.remove('a@b.c');
     expect(store.get('a@b.c')).toBeUndefined();
     expect(store.get('d@e.f')).toBeDefined();
-    expect(store.connected()).toEqual(['d@e.f']);
   });
 
   it('writes no file when removing an account that was never there', () => {

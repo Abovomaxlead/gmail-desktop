@@ -32,10 +32,11 @@ and the Workspace delegation entry would have to change in lockstep. The cleanup
 choice the user makes on screen. A "clean up after copy" mode was designed and then
 **cancelled** by the owner; do not build it.
 
-**Linking is limited to the company domain; viewing is not.** Anyone can open a private
-Gmail account in the app. Only `@abovomaxlead.nl` accounts can be linked to the Gmail API,
-which is what drag, copy, cleanup and crash reports need (`electron/auth/account-domain.ts`).
-Tokens for other domains are deleted at every start, by design.
+**Any Google account can be linked.** The app does not filter on mail domain: every account
+in the sidebar can be linked to the Gmail API, which is what drag, copy, cleanup and crash
+reports need, and can receive a copy (`electron/auth/account-targets.ts`). What limits this is
+outside the app: the OAuth consent screen's settings and the relay's `ALLOWED_DOMAINS`. An
+account whose consent is declined or fails is still added, for reading only.
 
 
 ## 2. Windows, views and accounts
@@ -198,8 +199,9 @@ view onto the user's *own* inbox, so the app compares the address in the page ti
 the one it expects, and re-reads the switcher once when they differ.
 
 **A mailbox is removed only on unanimous, certain evidence.** Only when every own account
-answered, and every one got a 403. A relay outage, a timeout, or an empty list never removes
-anything. Loosening this guard wipes people's delegation lists.
+answered, or every account that could ask for a token was told it is not an accepted delegate.
+Any other 403 (the relay not serving that account or domain), a relay outage, a timeout, or an
+empty list never removes anything. Loosening this guard wipes people's delegation lists.
 
 **Delegated mailboxes are swept every 15 seconds over the API.** Gmail never fires a
 notification inside a delegated view; this was proven from the logs. The sweep is their

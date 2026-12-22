@@ -129,7 +129,7 @@ export class ProfileViewManager {
     private readonly getUiScale: () => number = () => 1,
     private readonly onMailDrop: (accountKey: string, payload: MailDropPayload) => void = () => {},
     private readonly onViewAttached: () => void = () => {},
-    private readonly mayDragToSave: (accountKey: string) => boolean | null = () => true,
+    private readonly isAccountKnown: (accountKey: string) => boolean = () => true,
     /** The page a view is sent to once it has crashed too often to keep reloading. Handed in
      * rather than built here, because the wording needs the locale, the theme and the account
      * list -- all of which live in runtime.ts, which imports this file. Empty means "say
@@ -159,7 +159,7 @@ export class ProfileViewManager {
         return out;
       },
     };
-    this.mailViewMessages = new MailViewMessages(mailMessagesLookup, this.mayDragToSave);
+    this.mailViewMessages = new MailViewMessages(mailMessagesLookup, this.isAccountKnown);
   }
 
   /**
@@ -289,8 +289,8 @@ export class ProfileViewManager {
           ) {
             this.onMailDrop(acctKey, payload as MailDropPayload);
           }
-        } else if (channel === IPC.MAIL_DROP_ALLOWED_GET) {
-          this.mailViewMessages.pushMailDropAllowed(acctKey);
+        } else if (channel === IPC.MAIL_DROP_READY_GET) {
+          this.mailViewMessages.pushMailDropReady(acctKey);
         } else if (channel === IPC.MAIL_CONVERSATION_OPENED) {
           const open = parseOpenConversations(args[0]);
           if (open.length > 0) this.onConversationOpened?.(acctKey, open);
@@ -911,16 +911,16 @@ export class ProfileViewManager {
   }
 
   /**
-   * Pushes the current drag-to-save answer to an account's mail view
+   * Tells an account's mail view it may offer drag-to-save
    *
    * The page only asks a bounded number of times after it loads, so an account that
-   * registers only after that window closed would otherwise never learn the answer -- this
-   * is the push side that reaches it once the account exists.
+   * registers only after that window closed would otherwise never learn of it -- this is
+   * the push side that reaches it once the account exists.
    *
    * @param accountKey
    */
-  pushMailDropAllowed(accountKey: string): void {
-    this.mailViewMessages.pushMailDropAllowed(accountKey);
+  pushMailDropReady(accountKey: string): void {
+    this.mailViewMessages.pushMailDropReady(accountKey);
   }
 
   /**

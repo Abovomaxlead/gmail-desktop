@@ -57,7 +57,6 @@ Label cleanup **was** tested live and works.
 5. **Two copy-panel edge cases**:
    - A late pause can overwrite a genuine stop error.
    - One job can receive two "job ended" events, so the outcome flips on screen.
-6. **`dropDisallowedTokens` deletes out-of-domain tokens without revoking them at Google.**
 
 
 ## 4. Decisions waiting for someone

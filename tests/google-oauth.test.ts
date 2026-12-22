@@ -16,7 +16,6 @@ import {
   SCOPES,
   type StoredToken,
 } from '../electron/auth/google-oauth';
-import { ALLOWED_EMAIL_DOMAINS } from '../electron/auth/account-domain';
 
 const cfg = { clientId: 'client-123.apps.googleusercontent.com', clientSecret: 'GEHEIM' };
 
@@ -67,8 +66,8 @@ describe('authUrl', () => {
     expect(url().searchParams.has('login_hint')).toBe(false);
   });
 
-  it('lets Google refuse an account outside the work domain', () => {
-    expect(url().searchParams.get('hd')).toBe(ALLOWED_EMAIL_DOMAINS.join(','));
+  it('leaves the account chooser open to every account, not only Workspace ones', () => {
+    expect(url().searchParams.has('hd')).toBe(false);
   });
 });
 

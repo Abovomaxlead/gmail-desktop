@@ -27,7 +27,6 @@ import type {
 import { dropOverlay, oauthTokens, recentLabels } from '../../core/runtime';
 import { createUploadBudget, mapLimit } from '../../core/concurrency';
 import { oauthConfig } from '../../auth/oauth-config';
-import { isAllowedAccount } from '../../auth/account-domain';
 import { scheduleOAuthHealthCheck } from '../../auth/oauth-health-check';
 import { isDelegatedMailbox, mailboxToken } from '../../auth/mailbox-token';
 import { notifyLog } from '../../notify/notify-log';
@@ -326,8 +325,7 @@ export async function runCopyToMailboxes(arg: {
   const retry = arg?.retry;
   // The drag this copy answers for: a drag made while it runs bumps dropSerial under it
   const serialAtStart = dropSerial;
-  const requested = normalizeTargets(retry ? retry.targets : arg?.targets ?? []);
-  const targets = requested.filter((t) => isAllowedAccount(t.email));
+  const targets = normalizeTargets(retry ? retry.targets : arg?.targets ?? []);
   const mode: CopyMode = arg?.mode ?? 'check';
   const fail = (error: string): MailDropCopyResult => ({
     ok: false,
@@ -347,8 +345,7 @@ export async function runCopyToMailboxes(arg: {
   // Held in a const because the mailboxes now run inside a closure, where the module binding
   // could in principle have been cleared by the time a worker gets there.
   const tokens = oauthTokens;
-  if (requested.length === 0) return fail('Geen label gekozen');
-  if (targets.length === 0) return fail('Alleen postvakken van het werkdomein kunnen worden gekozen');
+  if (targets.length === 0) return fail('Geen label gekozen');
   const filesFor = (email: string): SavedRef[] => (retry ? retry.files.get(email) ?? [] : lastDropSaved);
   const files = retry ? [...new Set([...retry.files.values()].flat())] : lastDropSaved;
   if (files.length === 0) return fail('Geen opgeslagen berichten om te kopiëren');

@@ -4,7 +4,7 @@
 // drop overlay as recorders), the token and OAuth modules, the overlay view, toasts, the
 // notify log, and gmail-api.ts, which becomes the FakeGmail. Everything else the controller
 // touches runs for real: the archive and its log.jsonl, the copy journal, the label-job plan,
-// copy-failures, job-failures and account-domain. The drop folder is a temporary directory,
+// copy-failures, job-failures and account-targets. The drop folder is a temporary directory,
 // reached the way a chosen folder is (prefs.mailDrop.folder), so mail-folder.ts runs too.
 //
 // The one thing changed on the way through is the marker sweep's wait between rounds:

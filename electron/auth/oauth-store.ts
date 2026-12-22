@@ -161,15 +161,6 @@ export class OAuthStore {
     delete map[key];
     this.write(map);
   }
-
-  /**
-   * Returns every account that has a token on file
-   *
-   * @returns lowercased emails
-   */
-  connected(): string[] {
-    return Object.keys(this.all());
-  }
 }
 
 

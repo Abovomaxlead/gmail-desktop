@@ -8,7 +8,7 @@ import { dropOverlay, messageIndex, profiles, oauthTokens } from '../../core/run
 import { mapLimit } from '../../core/concurrency';
 import { notifyLog } from '../../notify/notify-log';
 import { oauthConfig } from '../../auth/oauth-config';
-import { copyTargetEmails } from '../../auth/account-domain';
+import { copyTargetEmails } from '../../auth/account-targets';
 import { forceRefresh } from '../../auth/oauth-flow';
 import { scheduleOAuthHealthCheck } from '../../auth/oauth-health-check';
 import {

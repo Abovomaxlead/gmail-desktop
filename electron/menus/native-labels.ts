@@ -28,8 +28,8 @@ export interface NativeLabels {
   readonly updateNoReleaseMessage: (version?: string) => string;
   readonly updateInstalledDetail: (version: string) => string;
   readonly updateCheckFailed: string;
-  readonly accountNotAddedTitle: string;
-  readonly accountNotAddedBody: (email: string, error: string) => string;
+  readonly accountNotLinkedTitle: string;
+  readonly accountNotLinkedBody: (email: string, error: string) => string;
   readonly testNotificationBody: string;
   readonly downloadCompleteTitle: string;
   readonly downloadCancelledTitle: string;
@@ -67,9 +67,9 @@ const EN: NativeLabels = Object.freeze({
     `No final version has been released yet, so you stay on${version ? ` v${version}` : ' your current version'}.`,
   updateInstalledDetail: (version: string) => `You have v${version} installed.`,
   updateCheckFailed: "Couldn't check for updates.",
-  accountNotAddedTitle: 'Account not added',
-  accountNotAddedBody: (email: string, error: string) =>
-    `${email} is not linked to Gmail, so the account was not added. ${error}`,
+  accountNotLinkedTitle: 'Account not linked',
+  accountNotLinkedBody: (email: string, error: string) =>
+    `${email} was added, but is not linked to Gmail. ${error}`,
   testNotificationBody: 'This is what a notification looks like.',
   downloadCompleteTitle: 'Download complete',
   downloadCancelledTitle: 'Download cancelled',
@@ -104,9 +104,9 @@ const NL: NativeLabels = Object.freeze({
     `Er is nog geen definitieve versie uitgebracht, dus je blijft op${version ? ` v${version}` : ' je huidige versie'}.`,
   updateInstalledDetail: (version: string) => `Je hebt v${version} geïnstalleerd.`,
   updateCheckFailed: 'Controleren op updates is mislukt',
-  accountNotAddedTitle: 'Account niet toegevoegd',
-  accountNotAddedBody: (email: string, error: string) =>
-    `${email} is niet gekoppeld aan Gmail, dus het account is niet toegevoegd. ${error}`,
+  accountNotLinkedTitle: 'Account niet gekoppeld',
+  accountNotLinkedBody: (email: string, error: string) =>
+    `${email} is toegevoegd, maar niet gekoppeld aan Gmail. ${error}`,
   testNotificationBody: 'Zo ziet een melding eruit.',
   downloadCompleteTitle: 'Download voltooid',
   downloadCancelledTitle: 'Download geannuleerd',
@@ -141,9 +141,9 @@ const RENE: NativeLabels = Object.freeze({
     `Er is nog niks nieuws${version ? `, je houdt v${version}` : ''}.`,
   updateInstalledDetail: (version: string) => `Jij hebt nu v${version}.`,
   updateCheckFailed: 'Kijken of er iets nieuws is lukte niet.',
-  accountNotAddedTitle: 'Dit account doet niet mee',
-  accountNotAddedBody: (email: string, error: string) =>
-    `${email} hoort niet bij Gmail, dus dit account doet niet mee. ${error}`,
+  accountNotLinkedTitle: 'Dit account doet half mee',
+  accountNotLinkedBody: (email: string, error: string) =>
+    `${email} staat erbij, maar is niet aan Gmail geknoopt. ${error}`,
   testNotificationBody: 'Zo ziet een berichtje eruit.',
   downloadCompleteTitle: 'Het is opgehaald',
   downloadCancelledTitle: 'Ophalen gestopt',

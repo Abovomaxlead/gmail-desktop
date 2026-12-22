@@ -52,8 +52,7 @@ included) into `dist-electron/`. Everything else is Electron and Node itself.
       hands over any `mailto:`.
 2. `createWindow()` (`windows/main-window.ts`):
    1. Opens `notify.log`.
-   2. Builds every store. Tokens are migrated to the sealed format, and tokens outside the
-      domain are dropped.
+   2. Builds every store. Tokens are migrated to the sealed format.
    3. Creates the view manager and the toast window, then loads the shell page.
 3. Once the shell has loaded, the app:
    1. Loads delegated mailboxes.

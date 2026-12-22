@@ -1,5 +1,5 @@
 // Sends state into the mail (and other) views: whether a page may raise notifications, the
-// drag-to-save answer, and the mail drop's result, lock and progress. Everything here only
+// drag-to-save readiness, and the mail drop's result, lock and progress. Everything here only
 // needs a view's WebContents by account and surface, which is why the manager is not
 // imported here: it is handed in as a lookup instead.
 
@@ -31,11 +31,9 @@ export interface ViewLookup {
 //===========================
 
 export class MailViewMessages {
-  private readonly dropRefused = new Set<string>();
-
   constructor(
     private readonly views: ViewLookup,
-    private readonly mayDragToSave: (accountKey: string) => boolean | null,
+    private readonly isAccountKnown: (accountKey: string) => boolean,
   ) {}
 
   /**
@@ -55,24 +53,19 @@ export class MailViewMessages {
   }
 
   /**
-   * Pushes the current drag-to-save answer to an account's mail view
+   * Tells an account's mail view it may offer drag-to-save
    *
-   * The page only asks a bounded number of times after it loads, so an account that
-   * registers only after that window closed would otherwise never learn the answer -- this
-   * is the push side that reaches it once the account exists.
+   * Nothing is sent while the account is not registered: a drag then would not know its
+   * source mailbox, and would offer it as a copy target. The page only asks a bounded number
+   * of times after it loads, so registration calls this too.
    *
    * @param accountKey
    */
-  pushMailDropAllowed(accountKey: string): void {
-    const allowed = this.mayDragToSave(accountKey);
-    if (allowed === null) return;
-    if (!allowed && !this.dropRefused.has(accountKey)) {
-      this.dropRefused.add(accountKey);
-      console.log(`[maildrop] no dropzone for ${accountKey}: outside the work domain`);
-    }
+  pushMailDropReady(accountKey: string): void {
+    if (!this.isAccountKnown(accountKey)) return;
     const wc = this.views.webContents(accountKey, 'mail');
     if (!wc || wc.isDestroyed()) return;
-    wc.send(IPC.MAIL_DROP_ALLOWED, allowed);
+    wc.send(IPC.MAIL_DROP_READY);
   }
 
   sendDropResult(accountKey: string, result: MailDropResult): void {

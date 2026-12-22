@@ -851,12 +851,9 @@ if (typeof document !== 'undefined') {
       });
 
       let answered = false;
-      ipcRenderer.on(IPC.MAIL_DROP_ALLOWED, (_e: unknown, allowed: boolean) => {
+      ipcRenderer.on(IPC.MAIL_DROP_READY, () => {
         if (answered) return;
         answered = true;
-        if (!allowed) return;
-        // Only a view that may drag to save listens for any of this, so a mailbox outside the
-        // work domain is never veiled by a pull it could not have started.
         const drop = installDropzone(
           (p) => ipcRenderer.send(IPC.MAIL_DROP, p),
           (message) => ipcRenderer.send(IPC.VIEW_LOG, message),
@@ -873,7 +870,7 @@ if (typeof document !== 'undefined') {
       const ask = (): void => {
         if (answered || asks >= 15) return;
         asks += 1;
-        ipcRenderer.send(IPC.MAIL_DROP_ALLOWED_GET);
+        ipcRenderer.send(IPC.MAIL_DROP_READY_GET);
         setTimeout(ask, 1000);
       };
       ask();
