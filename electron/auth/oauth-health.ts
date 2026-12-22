@@ -1,6 +1,6 @@
-// Which accounts lost their Gmail link, and how big the banner about it should be.
+// Which accounts need a Gmail link made, and how big the banner about it should be.
 //
-// Being named is the whole message -- the link is gone and moving mail no longer works. The
+// Being named means moving mail does not work for that account until consent is given. The
 // banner sits bottom-right and is sized to itself, because a view over the whole window would
 // swallow every click meant for Gmail.
 
@@ -35,12 +35,12 @@ export interface Rect {
 //===========================
 
 // A table rather than `status !== 'linked'`, so a new status has to say here whether the
-// banner names it instead of being swept in by a default nobody chose. 'unlinked' is left to
-// the settings panel: an account that was never connected has lost nothing, and Google refuses
-// consent to some (a private address), which would leave a banner nobody can clear.
+// banner names it instead of being swept in by a default nobody chose. 'unlinked' is named
+// because on a fresh install detection finds the accounts without asking for consent, and the
+// banner is what asks. Which accounts are judged at all is account-targets.ts.
 const NEEDS_RECONNECT: Record<OAuthStatus, boolean> = {
   linked: false,
-  unlinked: false,
+  unlinked: true,
   expired: true,
   incomplete: true,
 };
@@ -72,12 +72,12 @@ export function accountOAuthStatuses(input: HealthInput): AccountOAuthStatus[] {
  * Which accounts the reconnect banner should name
  *
  * @param input
- * @returns one entry per account whose link broke; healthy and never-linked ones are left out
+ * @returns one entry per account that needs consent; healthy ones are left out
  */
 export function accountsNeedingReconnect(input: HealthInput): ReconnectAccount[] {
   return accountOAuthStatuses(input)
     .filter(({ status }) => NEEDS_RECONNECT[status])
-    .map(({ email }) => ({ email }));
+    .map(({ email, status }) => ({ email, everLinked: status !== 'unlinked' }));
 }
 
 /**

@@ -27,6 +27,7 @@ import {
 import { memoise } from '../core/concurrency';
 import { notifyLog } from '../notify/notify-log';
 import type { OAuthStore } from './oauth-store';
+import { isLinkableDomain, LINKABLE_DOMAINS } from './account-targets';
 
 
 //===========================
@@ -87,6 +88,12 @@ export async function connectAccount(
   email: string,
   now = Date.now(),
 ): Promise<{ ok: true } | { ok: false; error: string }> {
+  // An account that already holds a token may renew it whatever its domain
+  if (!isLinkableDomain(email) && !store.get(email)) {
+    const domains = LINKABLE_DOMAINS.map((d) => `@${d}`).join(', ');
+    return { ok: false, error: `Alleen accounts van ${domains} kunnen gekoppeld worden` };
+  }
+
   const { verifier, challenge } = pkce();
   const consent = await consentCode(win, partition, cfg, challenge, email);
   if ('error' in consent) return { ok: false, error: consent.error };
@@ -318,8 +325,13 @@ async function consentCode(
     contents.on('will-navigate', onNavigate);
     contents.on('will-redirect', onNavigate);
     contents.on('destroyed', () => settleWith({ error: 'toestemmingsvenster gesloten' }));
-    contents.on('did-navigate', (_e, url) => {
+    const onPage = (url: string) => {
       if (isConsentRefusal(url)) settleWith({ error: 'Google weigerde de toestemming' });
+    };
+    contents.on('did-navigate', (_e, url) => onPage(url));
+    // Google may move to its error page without loading a new one
+    contents.on('did-navigate-in-page', (_e, url, isMainFrame) => {
+      if (isMainFrame) onPage(url);
     });
     // The view covers the whole window, so Escape is the way out without waiting for the
     // timeout on a page that never redirects and is not recognised above.

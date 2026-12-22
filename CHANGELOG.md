@@ -3,6 +3,20 @@
 All notable changes to Gmail Desktop are documented here. This project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## [1.0.5] — 2026-12-22
+
+### Gewijzigd
+- **Eigen accounts op @abovomaxlead.nl, @media.nl en @maxlead.nl die nog niet gekoppeld zijn,
+  worden gevraagd om opnieuw te koppelen,** ook direct na een eerste installatie. Dit herstelt
+  1.0.4, waarin je voor een nooit gekoppeld account geen melding kreeg.
+- **Andere accounts, zoals een privé-Gmail, worden niet gevraagd te koppelen.** Je kunt ze
+  toevoegen om alleen te lezen. Dit corrigeert 1.0.3, waarin stond dat elk account gekoppeld kan
+  worden. Een account dat al gekoppeld is, blijft gewoon werken.
+
+### Opgelost
+- **Is een account nooit gekoppeld, dan zegt de melding "Verbind je account met Gmail"** in
+  plaats van dat de verbinding verlopen is.
+
 ## [1.0.4] — 2026-12-22
 
 ### Opgelost

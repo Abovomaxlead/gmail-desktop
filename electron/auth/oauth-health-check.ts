@@ -64,7 +64,8 @@ export async function checkOAuthHealth(): Promise<void> {
   }
   if (!oauthTokens || !mainWindow || mainWindow.isDestroyed()) return;
 
-  const ownEmails = linkableOwnEmails(profiles);
+  const hasToken = (e: string) => oauthTokens!.get(e) !== undefined;
+  const ownEmails = linkableOwnEmails(profiles, hasToken);
   let retry = false;
   for (const email of ownEmails) {
     const token = oauthTokens.get(email);
@@ -80,7 +81,7 @@ export async function checkOAuthHealth(): Promise<void> {
 
   const health = {
     ownEmails,
-    hasToken: (e: string) => oauthTokens!.get(e) !== undefined,
+    hasToken,
     refreshFailed: (e: string) => grantRejected(e),
     scopesComplete: (e: string) => {
       const token = oauthTokens!.get(e);

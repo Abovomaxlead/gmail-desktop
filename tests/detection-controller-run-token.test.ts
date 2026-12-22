@@ -86,6 +86,8 @@ vi.mock('../electron/gmail/gmail-api', () => ({ stopWatch: vi.fn() }));
 vi.mock('../electron/gmail/google-urls', () => ({ addAccountUrl: () => 'https://mail.google.com/mail/?addaccount' }));
 
 const { addAccount, redetect, onIdentity } = await import('../electron/accounts/detection-controller');
+const { connectAccount } = await import('../electron/auth/oauth-flow');
+const { showToast } = await import('../electron/toast/toast-presenter');
 
 const identity = (email: string) => ({ email, name: email, avatarUrl: '' });
 
@@ -104,7 +106,7 @@ describe('redetect() during an in-flight consent', () => {
 
     // The + button probes index 1; the page then reports an identity that needs consent.
     addAccount();
-    onIdentity(1, identity('new@example.nl'));
+    onIdentity(1, identity('new@abovomaxlead.nl'));
     expect(state.ensured).toEqual([1]);
 
     // A second walk starts while the first is still waiting on the consent screen.
@@ -138,12 +140,12 @@ describe('an identity report from a view the walk no longer owns', () => {
     state.profiles.push({ ref: { kind: 'authuser', index: 0 }, kind: 'authuser', email: 'existing@example.nl' });
 
     addAccount();
-    onIdentity(1, identity('new@example.nl'));
+    onIdentity(1, identity('new@abovomaxlead.nl'));
     state.ensured = [];
 
     // The page polls its identity every second, so the same report arrives again while the
     // consent screen is still up. Acting on it registers an account that has not consented.
-    onIdentity(1, identity('new@example.nl'));
+    onIdentity(1, identity('new@abovomaxlead.nl'));
 
     expect(state.profiles.map((p) => p.email)).toEqual(['existing@example.nl']);
     expect(state.ensured).toEqual([]);
@@ -155,14 +157,39 @@ describe('a declined consent', () => {
     state.profiles.push({ ref: { kind: 'authuser', index: 0 }, kind: 'authuser', email: 'existing@example.nl' });
 
     addAccount();
-    onIdentity(1, identity('declined@gmail.com'));
+    onIdentity(1, identity('declined@media.nl'));
     state.ensured = [];
     resolveConsent!({ ok: false, error: 'geannuleerd' });
     for (let i = 0; i < 5; i += 1) await Promise.resolve();
 
-    expect(state.profiles.map((p) => p.email)).toEqual(['existing@example.nl', 'declined@gmail.com']);
+    expect(state.profiles.map((p) => p.email)).toEqual(['existing@example.nl', 'declined@media.nl']);
     expect(state.discarded).toEqual([]);
     expect(state.switched).toEqual([1]);
     expect(state.ensured).toEqual([2]);
   });
+});
+
+describe('who the + button asks for consent', () => {
+  const add = (email: string) => {
+    state.profiles.push({ ref: { kind: 'authuser', index: 0 }, kind: 'authuser', email: 'existing@abovomaxlead.nl' });
+    vi.mocked(connectAccount).mockClear();
+    addAccount();
+    onIdentity(1, identity(email));
+  };
+
+  it.each(['new@abovomaxlead.nl', 'new@media.nl', ' New@MaxLead.NL '])('asks %s', (email) => {
+    add(email);
+    expect(connectAccount).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['new@gmail.com', 'new@maxlead.com', 'new@notmedia.nl', 'new@mail.media.nl'])(
+    'adds %s for reading, without a consent screen or a message',
+    (email) => {
+      vi.mocked(showToast).mockClear();
+      add(email);
+      expect(connectAccount).not.toHaveBeenCalled();
+      expect(state.profiles.map((p) => p.email)).toContain(email);
+      expect(showToast).not.toHaveBeenCalled();
+    },
+  );
 });

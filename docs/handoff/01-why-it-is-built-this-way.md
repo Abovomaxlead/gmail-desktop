@@ -32,12 +32,14 @@ and the Workspace delegation entry would have to change in lockstep. The cleanup
 choice the user makes on screen. A "clean up after copy" mode was designed and then
 **cancelled** by the owner; do not build it.
 
-**Any Google account can be linked.** The app does not filter on mail domain: every account
-in the sidebar can be linked to the Gmail API, which is what drag, copy, cleanup and crash
-reports need, and can receive a copy (`electron/auth/account-targets.ts`). What limits this is
-outside the app: the OAuth consent screen's settings and the relay's `ALLOWED_DOMAINS`. An
-account whose consent is declined or fails is still added, for reading only.
-
+**Only work accounts are asked to link.** An own account on `abovomaxlead.nl`, `media.nl` or
+`maxlead.nl` (exact domain, `electron/auth/account-targets.ts`) is asked for consent: by the +
+button, and by the reconnect banner, which also covers accounts detection found on a fresh
+install. An own account on any other domain without a token is for reading only: no consent, no
+banner, no connect row, no copy target. One that already holds a token keeps working, and no
+token is purged at startup. Delegated mailboxes are not filtered by this list; the relay's
+`ALLOWED_DOMAINS` and Google's delegate list decide about them. An account whose consent is
+declined or fails is still added, for reading only.
 
 ## 2. Windows, views and accounts
 
