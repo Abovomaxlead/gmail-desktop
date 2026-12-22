@@ -7,8 +7,8 @@ import { accountsNeedingReconnect } from '../electron/auth/oauth-health';
 const authuser = (email: string) => ({ kind: 'authuser' as const, email });
 const delegated = (email: string) => ({ kind: 'delegated' as const, email });
 
-const WORK = ['luca@abovomaxlead.nl', 'luca@media.nl', 'luca@maxlead.nl'];
-const OTHER = ['luca@gmail.com', 'luca@maxlead.com', 'luca@notmedia.nl', 'luca@mail.media.nl'];
+const WORK = ['luca@abovomaxlead.nl', 'luca@media.nl', 'luca@maxlead.com'];
+const OTHER = ['luca@gmail.com', 'luca@maxlead.nl', 'luca@notmedia.nl', 'luca@mail.media.nl'];
 
 const noToken = () => false;
 const banner = (emails: string[], hasToken: (e: string) => boolean, refreshFailed = false) =>

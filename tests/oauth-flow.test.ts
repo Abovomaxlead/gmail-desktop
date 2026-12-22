@@ -271,7 +271,7 @@ describe('connectAccount outside the work domains', () => {
   it('refuses an account without a token before opening consent', async () => {
     const { store, written } = fakeStore({});
     const result = await connectAccount(noWindow, 'persist:test', cfg, store, 'luca@gmail.com', NOW);
-    expect(result).toMatchObject({ ok: false, error: expect.stringContaining('@maxlead.nl') });
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining('@maxlead.com') });
     expect(written).toEqual([]);
   });
 

@@ -487,6 +487,6 @@ broken Pub/Sub key can block the relay from starting.
 | Limit | Where | Effect when exceeded |
 |---|---|---|
 | 10 own accounts | `accounts/detection-planner.ts` `maxAccounts` | the 11th signed-in account is never detected |
-| linking asked for `abovomaxlead.nl`, `media.nl`, `maxlead.nl` only | `auth/account-targets.ts` | an own account on another domain is not asked to link |
+| linking asked for `abovomaxlead.nl`, `media.nl`, `maxlead.com` only | `auth/account-targets.ts` | an own account on another domain is not asked to link |
 | labels up to 50,000 conversations by API (2,000 by page scrape) | `mail/drag/label-drop.ts` | the rest is not copied; the app says so |
 | updater installs on quit without checking for a running copy | `updates/update-controller.ts` `installUpdate` | the copy is interrupted; the journal offers it back at the next start |
