@@ -3,6 +3,13 @@
 All notable changes to Gmail Desktop are documented here. This project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] — 2026-12-22
+
+### Opgelost
+- **De balk "Verbinding met Gmail verlopen" verschijnt niet meer bij accounts die nooit zijn
+  gekoppeld,** zoals een privé-Gmail. Is een bestaande koppeling verlopen, dan zie je de balk
+  nog wel. Een account dat nog niet gekoppeld is, koppel je in Instellingen.
+
 ## [1.0.3] — 2026-12-22
 
 ### Gewijzigd

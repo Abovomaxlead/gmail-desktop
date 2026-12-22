@@ -18,8 +18,14 @@ describe('accountsNeedingReconnect', () => {
     expect(accountsNeedingReconnect(input())).toEqual([]);
   });
 
-  it('flags an account without a token', () => {
-    expect(accountsNeedingReconnect(input({ hasToken: (e) => e !== 'b@x.nl' }))).toEqual([
+  it('leaves out an account that never had a token, which the panel still calls unlinked', () => {
+    const never = input({ hasToken: (e) => e !== 'b@x.nl' });
+    expect(accountsNeedingReconnect(never)).toEqual([]);
+    expect(accountOAuthStatuses(never)[1]).toEqual({ email: 'b@x.nl', status: 'unlinked' });
+  });
+
+  it('flags an account whose token lacks a scope', () => {
+    expect(accountsNeedingReconnect(input({ scopesComplete: (e) => e !== 'b@x.nl' }))).toEqual([
       named('b@x.nl'),
     ]);
   });
@@ -31,7 +37,7 @@ describe('accountsNeedingReconnect', () => {
   });
 
   it('flags several at once, in the order given', () => {
-    expect(accountsNeedingReconnect(input({ hasToken: () => false }))).toEqual([
+    expect(accountsNeedingReconnect(input({ refreshFailed: () => true }))).toEqual([
       named('a@x.nl'),
       named('b@x.nl'),
     ]);
@@ -39,12 +45,12 @@ describe('accountsNeedingReconnect', () => {
 
   it('reports an account once when both faults apply to it', () => {
     expect(
-      accountsNeedingReconnect(input({ ownEmails: ['a@x.nl'], hasToken: () => false, refreshFailed: () => true })),
+      accountsNeedingReconnect(input({ ownEmails: ['a@x.nl'], refreshFailed: () => true, scopesComplete: () => false })),
     ).toEqual([named('a@x.nl')]);
   });
 
   it('ignores accounts that are not listed as own (delegated mailboxes)', () => {
-    expect(accountsNeedingReconnect(input({ ownEmails: [], hasToken: () => false }))).toEqual([]);
+    expect(accountsNeedingReconnect(input({ ownEmails: [], refreshFailed: () => true }))).toEqual([]);
   });
 });
 
@@ -150,7 +156,7 @@ describe('accountsNeedingReconnect follows accountOAuthStatuses', () => {
     'case $i reports exactly what the statuses imply',
     ({ input }) => {
       const expected = accountOAuthStatuses(input)
-        .filter((s) => s.status !== 'linked')
+        .filter((s) => s.status === 'expired' || s.status === 'incomplete')
         .map((s) => ({ email: s.email }));
       expect(accountsNeedingReconnect(input)).toEqual(expected);
     },
