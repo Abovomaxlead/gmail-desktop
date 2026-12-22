@@ -33,7 +33,7 @@ choice the user makes on screen. A "clean up after copy" mode was designed and t
 **cancelled** by the owner; do not build it.
 
 **Only work accounts are asked to link.** An own account on `abovomaxlead.nl`, `media.nl` or
-`maxlead.nl` (exact domain, `electron/auth/account-targets.ts`) is asked for consent: by the +
+`maxlead.com` (exact domain, `electron/auth/account-targets.ts`) is asked for consent: by the +
 button, and by the reconnect banner, which also covers accounts detection found on a fresh
 install. An own account on any other domain without a token is for reading only: no consent, no
 banner, no connect row, no copy target. One that already holds a token keeps working, and no

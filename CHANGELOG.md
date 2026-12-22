@@ -3,6 +3,12 @@
 All notable changes to Gmail Desktop are documented here. This project adheres
 to [Semantic Versioning](https://semver.org/).
 
+## [1.0.6] — 2026-12-22
+
+### Opgelost
+- **Eigen accounts op @maxlead.com die nog niet gekoppeld zijn, worden nu gevraagd om te
+  koppelen.** In 1.0.5 stond daarvoor per abuis @maxlead.nl.
+
 ## [1.0.5] — 2026-12-22
 
 ### Gewijzigd

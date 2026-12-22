@@ -177,12 +177,12 @@ describe('who the + button asks for consent', () => {
     onIdentity(1, identity(email));
   };
 
-  it.each(['new@abovomaxlead.nl', 'new@media.nl', ' New@MaxLead.NL '])('asks %s', (email) => {
+  it.each(['new@abovomaxlead.nl', 'new@media.nl', ' New@MaxLead.COM '])('asks %s', (email) => {
     add(email);
     expect(connectAccount).toHaveBeenCalledTimes(1);
   });
 
-  it.each(['new@gmail.com', 'new@maxlead.com', 'new@notmedia.nl', 'new@mail.media.nl'])(
+  it.each(['new@gmail.com', 'new@maxlead.nl', 'new@notmedia.nl', 'new@mail.media.nl'])(
     'adds %s for reading, without a consent screen or a message',
     (email) => {
       vi.mocked(showToast).mockClear();

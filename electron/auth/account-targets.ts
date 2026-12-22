@@ -20,7 +20,7 @@ export interface AccountProfile {
 // Constants
 //===========================
 
-export const LINKABLE_DOMAINS: readonly string[] = ['abovomaxlead.nl', 'media.nl', 'maxlead.nl'];
+export const LINKABLE_DOMAINS: readonly string[] = ['abovomaxlead.nl', 'media.nl', 'maxlead.com'];
 
 
 //===========================
