@@ -9,8 +9,8 @@ import { describe, it, expect } from 'vitest';
 import { accessVerdict, type AccessAttempt } from '../electron/delegation/delegated-access';
 
 const granted: AccessAttempt = { ok: true };
-const refused: AccessAttempt = { ok: false, status: 403 };
-const failed = (status: number): AccessAttempt => ({ ok: false, status });
+const refused: AccessAttempt = { ok: false, status: 403, error: 'requester is not an accepted delegate of target' };
+const failed = (status: number, error = `HTTP ${status}`): AccessAttempt => ({ ok: false, status, error });
 
 describe('accessVerdict', () => {
   it('reads one grant as access, whatever the others said', () => {
@@ -50,5 +50,16 @@ describe('accessVerdict', () => {
   // ask failed is exactly the one that might have held the delegation.
   it('holds off when one requester was refused and another never answered', () => {
     expect(accessVerdict([refused, failed(0)])).toBe('unknown');
+  });
+
+  it.each([
+    'this account may not use the relay',
+    'requester is outside the served domains',
+    'target is outside the served domains',
+    'something new',
+    'HTTP 403',
+  ])('takes a 403 saying "%s" as doubt', (error) => {
+    expect(accessVerdict([failed(403, error)])).toBe('unknown');
+    expect(accessVerdict([refused, failed(403, error)])).toBe('unknown');
   });
 });

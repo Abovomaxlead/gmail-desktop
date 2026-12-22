@@ -613,7 +613,7 @@ async function mailboxRevoked(
     const token = await accessTokenFor(cfg, tokens, requester.email);
     if (!token) continue;
     const res = await requestDelegatedToken({ url, requesterToken: token, target: email });
-    attempts.push(res.ok ? { ok: true } : { ok: false, status: res.status });
+    attempts.push(res.ok ? { ok: true } : { ok: false, status: res.status, error: res.error });
     if (res.ok) return false;
   }
   const verdict = accessVerdict(attempts);
@@ -647,8 +647,8 @@ function forgetDelegated(email: string, hiddenHere: Set<string>): void {
  * Takes one mailbox out of the store and off the screen
  *
  * Only ever called on a verdict: every own account's list agreed the mailbox was gone
- * (reconcileDelegations), or every requester that could be asked was refused a token for it
- * (accessVerdict). Both refuse on doubt. The views go first, the same order registerAccount
+ * (reconcileDelegations), or every requester that could be asked was told it is not a
+ * delegate (accessVerdict). Both refuse on doubt. The views go first, the same order registerAccount
  * uses when an own account turns out to hold an address a delegated row already had.
  *
  * @param email as the store spells it
