@@ -35,10 +35,12 @@ export interface Rect {
 //===========================
 
 // A table rather than `status !== 'linked'`, so a new status has to say here whether the
-// banner names it instead of being swept in by a default nobody chose.
+// banner names it instead of being swept in by a default nobody chose. 'unlinked' is left to
+// the settings panel: an account that was never connected has lost nothing, and Google refuses
+// consent to some (a private address), which would leave a banner nobody can clear.
 const NEEDS_RECONNECT: Record<OAuthStatus, boolean> = {
   linked: false,
-  unlinked: true,
+  unlinked: false,
   expired: true,
   incomplete: true,
 };
@@ -70,7 +72,7 @@ export function accountOAuthStatuses(input: HealthInput): AccountOAuthStatus[] {
  * Which accounts the reconnect banner should name
  *
  * @param input
- * @returns one entry per unhealthy account; healthy ones are left out
+ * @returns one entry per account whose link broke; healthy and never-linked ones are left out
  */
 export function accountsNeedingReconnect(input: HealthInput): ReconnectAccount[] {
   return accountOAuthStatuses(input)
