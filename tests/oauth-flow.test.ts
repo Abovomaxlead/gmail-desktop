@@ -183,7 +183,7 @@ describe('connectAccount on a consent page that never redirects', () => {
       getContentSize: () => [800, 600],
       contentView: { addChildView: vi.fn(), removeChildView },
     } as unknown as BrowserWindow;
-    const result = connectAccount(win, 'persist:test', cfg, store, 'luca@gmail.com', NOW);
+    const result = connectAccount(win, 'persist:test', cfg, store, 'luca@abovomaxlead.nl', NOW);
     const view = createdViews[createdViews.length - 1];
     return { view, removeChildView, written, result };
   }
@@ -209,12 +209,45 @@ describe('connectAccount on a consent page that never redirects', () => {
     expect(view.webContents.close).toHaveBeenCalled();
   });
 
+  it('sees the error page Google moves to without a page load, in the main frame only', async () => {
+    const { view, removeChildView, result } = start();
+    const url = 'https://accounts.google.com/signin/oauth/error/v2?authError=x';
+    view.webContents.emit('did-navigate-in-page', {}, url, false);
+    expect(removeChildView).not.toHaveBeenCalled();
+    view.webContents.emit('did-navigate-in-page', {}, url, true);
+    await expect(result).resolves.toEqual({ ok: false, error: 'Google weigerde de toestemming' });
+  });
+
   it('returns a result when the view is destroyed under it', async () => {
     const { view, removeChildView, written, result } = start();
     view.webContents.emit('destroyed');
     await expect(result).resolves.toEqual({ ok: false, error: 'toestemmingsvenster gesloten' });
     expect(removeChildView).toHaveBeenCalledWith(view);
     expect(written).toEqual([]);
+  });
+
+  it.each([
+    [
+      'Cancel on the consent page',
+      (c: FakeWebContents) =>
+        c.emit('will-redirect', { preventDefault: () => undefined }, 'http://127.0.0.1:47813/oauth2callback?error=access_denied'),
+    ],
+    ['a failed load', (c: FakeWebContents) => c.emit('did-fail-load', {}, -105, 'x', 'https://x', true)],
+  ])('does not call %s a refusal', async (_name, act) => {
+    const { view, result } = start();
+    act(view.webContents);
+    await expect(result).resolves.toMatchObject({ ok: false });
+  });
+
+  it('ends with an error on a timeout', async () => {
+    vi.useFakeTimers();
+    try {
+      const { result } = start();
+      await vi.advanceTimersByTimeAsync(2 * 60 * 1000);
+      await expect(result).resolves.toEqual({ ok: false, error: 'toestemmingsvenster verlopen' });
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('stays open on the sign-in pages and on other keys', async () => {
@@ -228,6 +261,29 @@ describe('connectAccount on a consent page that never redirects', () => {
     expect(removeChildView).not.toHaveBeenCalled();
     key(view.webContents, 'Escape');
     await result;
+  });
+});
+
+describe('connectAccount outside the work domains', () => {
+  // No window: reaching the consent view would throw on it
+  const noWindow = null as unknown as BrowserWindow;
+
+  it('refuses an account without a token before opening consent', async () => {
+    const { store, written } = fakeStore({});
+    const result = await connectAccount(noWindow, 'persist:test', cfg, store, 'luca@gmail.com', NOW);
+    expect(result).toMatchObject({ ok: false, error: expect.stringContaining('@maxlead.nl') });
+    expect(written).toEqual([]);
+  });
+
+  it('lets an account that holds a token reconnect', async () => {
+    const { store } = fakeStore({ 'luca@gmail.com': expired() });
+    const win = {
+      getContentSize: () => [800, 600],
+      contentView: { addChildView: vi.fn(), removeChildView: vi.fn() },
+    } as unknown as BrowserWindow;
+    const result = connectAccount(win, 'persist:test', cfg, store, 'luca@gmail.com', NOW);
+    createdViews[createdViews.length - 1].webContents.emit('destroyed');
+    await expect(result).resolves.toEqual({ ok: false, error: 'toestemmingsvenster gesloten' });
   });
 });
 

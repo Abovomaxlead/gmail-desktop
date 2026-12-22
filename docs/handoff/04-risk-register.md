@@ -37,7 +37,7 @@ group, **Low** is an inconvenience.
 | [R23](#r23-customer-mail-on-local-disks) | Customer mail on local disks | Certain | Medium (privacy) |
 | [R24](#r24-hardening-gaps-in-the-electron-layer) | Hardening gaps in the Electron layer | Low | Medium |
 | [R25](#r25-leftovers-of-the-removed-push-design) | Leftovers of the removed push design | Certain | Low |
-| [R26](#r26-small-hard-coded-limits) | Small hard-coded limits (10 accounts) | Medium | Low |
+| [R26](#r26-small-hard-coded-limits) | Small hard-coded limits (10 accounts, three domains) | Medium | Low |
 
 
 ## Accounts, Google and credentials
@@ -487,5 +487,6 @@ broken Pub/Sub key can block the relay from starting.
 | Limit | Where | Effect when exceeded |
 |---|---|---|
 | 10 own accounts | `accounts/detection-planner.ts` `maxAccounts` | the 11th signed-in account is never detected |
+| linking asked for `abovomaxlead.nl`, `media.nl`, `maxlead.nl` only | `auth/account-targets.ts` | an own account on another domain is not asked to link |
 | labels up to 50,000 conversations by API (2,000 by page scrape) | `mail/drag/label-drop.ts` | the rest is not copied; the app says so |
 | updater installs on quit without checking for a running copy | `updates/update-controller.ts` `installUpdate` | the copy is interrupted; the journal offers it back at the next start |

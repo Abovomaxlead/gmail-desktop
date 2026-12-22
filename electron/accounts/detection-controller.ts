@@ -18,6 +18,7 @@ import { showToast } from '../toast/toast-presenter';
 import { startMailSync, stopMailboxSync } from '../push/mail-sync-controller';
 import { addDelegatedMailboxes, maybeStartDelegatedApiScan } from '../delegation/delegated-controller';
 import { connectAccount } from '../auth/oauth-flow';
+import { isLinkableDomain } from '../auth/account-targets';
 import { revokeRefreshToken } from '../auth/token-revoke';
 import { oauthConfig } from '../auth/oauth-config';
 import { stopWatch } from '../gmail/gmail-api';
@@ -213,6 +214,7 @@ async function addAccountAfterConsent(
   const email = identity.email;
   const cfg = oauthConfig();
   const needsConsent =
+    isLinkableDomain(email) &&
     cfg !== null &&
     oauthTokens !== null &&
     !oauthTokens.get(email) &&

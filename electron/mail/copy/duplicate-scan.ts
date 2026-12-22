@@ -188,7 +188,7 @@ export async function findDuplicates(
 async function labelsForMailboxes(source: string): Promise<{ accounts: AccountLabels[] }> {
   const cfg = oauthConfig();
 
-  const targetable = copyTargetEmails(profiles, source);
+  const targetable = copyTargetEmails(profiles, source, hasToken);
   if (!cfg || !oauthTokens) {
     return {
       accounts: targetable.map((email) => ({ email, labels: [], error: 'Niet gekoppeld' })),
@@ -288,7 +288,7 @@ export function startExistingScan(): void {
   if (existingScan?.serial === dropSerial) return;
 
   const files = lastDropSaved.filter((f) => f.messageId.trim());
-  const targetable = copyTargetEmails(profiles, lastDropSource);
+  const targetable = copyTargetEmails(profiles, lastDropSource, hasToken);
   const tooBig = files.length > EXISTING_SCAN_LIMIT;
   if (tooBig) {
     notifyLog(`[maildrop] ${files.length} mails is too many to check for duplicates`);
@@ -352,4 +352,14 @@ export function startExistingScan(): void {
 export function existingForCopyTargets(): ExistingResult {
   startExistingScan();
   return existingSnapshot();
+}
+
+
+//===========================
+// Helper functions
+//===========================
+
+/** Whether a token is stored for an own account, which makes it a target on any domain */
+function hasToken(email: string): boolean {
+  return oauthTokens?.get(email) !== undefined;
 }

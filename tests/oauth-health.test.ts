@@ -11,17 +11,18 @@ const input = (over: Partial<Parameters<typeof accountsNeedingReconnect>[0]> = {
   ...over,
 });
 
-const named = (email: string) => ({ email });
+const named = (email: string, everLinked = true) => ({ email, everLinked });
 
 describe('accountsNeedingReconnect', () => {
   it('is empty when every account has a working token', () => {
     expect(accountsNeedingReconnect(input())).toEqual([]);
   });
 
-  it('leaves out an account that never had a token, which the panel still calls unlinked', () => {
-    const never = input({ hasToken: (e) => e !== 'b@x.nl' });
-    expect(accountsNeedingReconnect(never)).toEqual([]);
-    expect(accountOAuthStatuses(never)[1]).toEqual({ email: 'b@x.nl', status: 'unlinked' });
+  // A fresh install: detection found the account and nobody was asked for consent yet
+  it('flags an account without a token', () => {
+    expect(accountsNeedingReconnect(input({ hasToken: (e) => e !== 'b@x.nl' }))).toEqual([
+      named('b@x.nl', false),
+    ]);
   });
 
   it('flags an account whose token lacks a scope', () => {
@@ -156,8 +157,8 @@ describe('accountsNeedingReconnect follows accountOAuthStatuses', () => {
     'case $i reports exactly what the statuses imply',
     ({ input }) => {
       const expected = accountOAuthStatuses(input)
-        .filter((s) => s.status === 'expired' || s.status === 'incomplete')
-        .map((s) => ({ email: s.email }));
+        .filter((s) => s.status !== 'linked')
+        .map((s) => ({ email: s.email, everLinked: s.status !== 'unlinked' }));
       expect(accountsNeedingReconnect(input)).toEqual(expected);
     },
   );

@@ -1,20 +1,54 @@
-// Which of the sidebar's accounts may be linked, and which may receive a copy.
+// Which of the sidebar's accounts are asked to link, and which may receive a copy.
 
 import { describe, it, expect } from 'vitest';
-import { copyTargetEmails, linkableOwnEmails } from '../electron/auth/account-targets';
+import { copyTargetEmails, isLinkableDomain, linkableOwnEmails } from '../electron/auth/account-targets';
+import { accountsNeedingReconnect } from '../electron/auth/oauth-health';
 
 const authuser = (email: string) => ({ kind: 'authuser' as const, email });
 const delegated = (email: string) => ({ kind: 'delegated' as const, email });
 
-describe('linkableOwnEmails', () => {
-  it('keeps own accounts of any domain in the order given', () => {
-    const profiles = [authuser('b@media.nl'), authuser('a@maxlead.com'), authuser('c@gmail.com')];
-    expect(linkableOwnEmails(profiles)).toEqual(['b@media.nl', 'a@maxlead.com', 'c@gmail.com']);
+const WORK = ['luca@abovomaxlead.nl', 'luca@media.nl', 'luca@maxlead.nl'];
+const OTHER = ['luca@gmail.com', 'luca@maxlead.com', 'luca@notmedia.nl', 'luca@mail.media.nl'];
+
+const noToken = () => false;
+const banner = (emails: string[], hasToken: (e: string) => boolean, refreshFailed = false) =>
+  accountsNeedingReconnect({
+    ownEmails: linkableOwnEmails(emails.map(authuser), hasToken),
+    hasToken,
+    refreshFailed: () => refreshFailed,
+    scopesComplete: () => true,
   });
 
-  it('leaves out a delegated mailbox, which has no link of its own', () => {
-    const profiles = [authuser('luca@abovomaxlead.nl'), delegated('info@abovomaxlead.nl')];
-    expect(linkableOwnEmails(profiles)).toEqual(['luca@abovomaxlead.nl']);
+describe('isLinkableDomain', () => {
+  it.each(WORK)('takes %s, whatever the casing or padding', (email) => {
+    expect(isLinkableDomain(email)).toBe(true);
+    expect(isLinkableDomain(`  ${email.toUpperCase()} `)).toBe(true);
+  });
+
+  it.each([...OTHER, 'media.nl', '@media.nl', 'luca@media.nl@gmail.com', ''])('refuses "%s"', (email) => {
+    expect(isLinkableDomain(email)).toBe(false);
+  });
+});
+
+describe('an own account without a token', () => {
+  // A fresh install: detection found the accounts and nobody was asked for consent yet
+  it('is in the banner on a work domain and nowhere else', () => {
+    expect(banner([...WORK, ...OTHER], noToken)).toEqual(WORK.map((email) => ({ email, everLinked: false })));
+    expect(linkableOwnEmails([...WORK, ...OTHER].map(authuser), noToken)).toEqual(WORK);
+  });
+
+  it('is a copy target on a work domain only', () => {
+    expect(copyTargetEmails([...WORK, ...OTHER].map(authuser), '', noToken)).toEqual(WORK);
+  });
+});
+
+describe('an own account with a token', () => {
+  const linked = () => true;
+
+  it.each(OTHER)('keeps %s working', (email) => {
+    expect(linkableOwnEmails([authuser(email)], linked)).toEqual([email]);
+    expect(copyTargetEmails([authuser(email)], '', linked)).toEqual([email]);
+    expect(banner([email], linked, true)).toEqual([{ email, everLinked: true }]);
   });
 });
 
@@ -22,24 +56,23 @@ describe('copyTargetEmails', () => {
   const profiles = [
     authuser('luca@abovomaxlead.nl'),
     delegated('projectteam@media.nl'),
-    authuser('luca@maxlead.com'),
     delegated('shared@elsewhere.example'),
+    delegated('team@gmail.com'),
   ];
 
-  it('offers own and delegated mailboxes of any domain in sidebar order', () => {
-    expect(copyTargetEmails(profiles, '')).toEqual([
-      'luca@abovomaxlead.nl',
-      'projectteam@media.nl',
-      'luca@maxlead.com',
-      'shared@elsewhere.example',
-    ]);
+  it('offers a delegated mailbox of any domain, in sidebar order', () => {
+    expect(copyTargetEmails(profiles, '', noToken)).toEqual(profiles.map((p) => p.email));
   });
 
   it('leaves out the mailbox the drag came from', () => {
-    expect(copyTargetEmails(profiles, 'projectteam@media.nl')).toEqual([
+    expect(copyTargetEmails(profiles, 'projectteam@media.nl', noToken)).toEqual([
       'luca@abovomaxlead.nl',
-      'luca@maxlead.com',
       'shared@elsewhere.example',
+      'team@gmail.com',
     ]);
+  });
+
+  it('has no link of its own to ask for a delegated mailbox', () => {
+    expect(linkableOwnEmails([delegated('info@abovomaxlead.nl')], noToken)).toEqual([]);
   });
 });
